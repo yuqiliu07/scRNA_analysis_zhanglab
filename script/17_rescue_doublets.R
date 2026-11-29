@@ -332,7 +332,7 @@ ggsave(file.path(fig_dir, "rescue_umap_status.png"), p2, width = 9, height = 7, 
 
 # pipeline state
 st <- if (file.exists(state_json)) read_json(state_json, simplifyVector = TRUE) else list(completed = character(0))
-st$completed <- unique(c(as.character(st$completed), "step_5C"))
+st$completed <- I(unique(c(as.character(st$completed), "step_5C")))   # I(): stay a JSON array with auto_unbox
 st$updated <- format(Sys.time(), "%Y-%m-%d %H:%M:%S")
 st$step_5C <- list(script = "script/17_rescue_doublets.R", final_rds = final_rds, n_nuclei = ncol(o4),
                    n_rescued = sum(o4$rescue_status == "rescued"), n_lymphocyte = sum(o4$rescue_status == "lymphocyte"),
