@@ -4,13 +4,14 @@
 #SBATCH --partition=campus
 #SBATCH --time=06:00:00
 #SBATCH --cpus-per-task=4
-#SBATCH --mem=32G
+#SBATCH --mem-per-cpu=24G
 #SBATCH --output=/u/scratch/y/yuqi/FSU_seq/work_dir/logs/rescue_5c.%j.out
 #SBATCH --error=/u/scratch/y/yuqi/FSU_seq/work_dir/logs/rescue_5c.%j.err
 #SBATCH --mail-type=END,FAIL
 #SBATCH --mail-user=yuqiliu07@g.ucla.edu
 
 # 第 17 步（step 5C）：双细胞 cluster 中单谱系核的 KNN 救回 + 淋巴细胞识别 + 二次审阅，输出最终注释对象
+# 内存 96G：32G 在第 3 步 ScaleData（6,740 HVG × 179,660 核）OOM（job 3362825）；第 15 步峰值 44G
 # 参数见 17_rescue_doublets.R 文件头；可用 --export=ALL,DOUBLET_CLUSTERS=...,LOWQ_CLUSTERS=... 覆盖
 set -euo pipefail
 . /u/local/Modules/default/init/modules.sh
