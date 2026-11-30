@@ -175,10 +175,15 @@ top <- mk[p_val_adj < 0.05][order(cluster, -avg_log2FC)][, head(.SD, top_n), by 
 top[, rank := seq_len(.N), by = cluster]
 fwrite(top, file.path(table_dir, paste0(comp, "_markers_top40.csv")))
 
-# ---- cluster summary ----
+# ---- save object and per-cell labels (before the summary, so a later failure keeps them) ----
 md <- as.data.table(o@meta.data, keep.rownames = "cell")
+fwrite(md[, .(cell, sample = orig.ident, cell_type_final, rescued_cluster, subcluster)],
+       file.path(out_dir, paste0(comp, "_subcluster_cells.csv.gz")))
+saveRDS(o, file.path(out_dir, paste0(comp, "_subcluster.rds")))
+
+# ---- cluster summary ----
 samp_tot <- md[, .N, by = orig.ident]
-sm <- md[, .(n_nuclei = .N, median_nUMI = median(nCount_RNA), median_nGene = median(nFeature_RNA),
+sm <- md[, .(n_nuclei = .N, median_nUMI = as.numeric(median(nCount_RNA)), median_nGene = as.numeric(median(nFeature_RNA)),
              frac_rescued_cluster = round(mean(rescued_cluster), 3),
              cell_types = paste(names(sort(table(as.character(cell_type_final)), decreasing = TRUE)),
                                 sort(table(as.character(cell_type_final)), decreasing = TRUE), sep = ":", collapse = "; ")),
@@ -211,8 +216,4 @@ if (length(dg)) {
          height = 0.3 * nlevels(o$subcluster) + 2.5, dpi = 150, limitsize = FALSE)
 }
 
-# ---- save ----
-fwrite(md[, .(cell, sample = orig.ident, cell_type_final, rescued_cluster, subcluster)],
-       file.path(out_dir, paste0(comp, "_subcluster_cells.csv.gz")))
-saveRDS(o, file.path(out_dir, paste0(comp, "_subcluster.rds")))
 message("done ", comp, " -> ", out_dir)
