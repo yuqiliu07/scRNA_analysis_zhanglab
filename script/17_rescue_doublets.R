@@ -28,7 +28,10 @@
 # STEP 4  kept = confirmed + rescued + lymphocytes; HVG/PCA/Harmony/UMAP/Leiden again (same
 #         parameters as step 15). A new cluster is removed (no re-embedding) if > 50% of its nuclei
 #         are doublets (carry >= 2 lineages, or scDblFinder doublet) AND > 50% carry its second
-#         lineage (most frequent carried lineage after the cluster's main one).
+#         lineage (most frequent carried lineage after the cluster's main one). Clusters whose main
+#         cell type is in MIXED_PROTECT_CELLTYPES (default SMC; "none" = no protection) are exempt:
+#         the SMC cluster carries CM genes in ~60% of nuclei (CM ambient RNA; SMC panel 1.40 vs CM 0.64,
+#         mean scDblFinder score 0.026) and sits right at the 0.5/0.5 cut (run 3520455 removed it).
 #         Rescued-cluster rule (added after run 3403256): the KNN rescue only looks at confirmed
 #         neighbours without a distance cut, so rescued nuclei can re-form their old doublet cluster.
 #         A new cluster with >= RESCUED_CLUSTER_FRAC (0.9) rescued nuclei is
@@ -50,7 +53,8 @@
 # Env: CB_DIR, FINAL_RDS, TABLE_DIR, FIG_DIR, STATE_JSON, LOWQ_CLUSTERS, DOUBLET_CLUSTERS,
 #      CELLTYPE_OVERRIDE, N_HVG (3000), N_PCS_COMPUTE (50), N_PCS (30), MAX_ITER_HARMONY (20),
 #      N_NEIGHBORS (20), RESOLUTION (1.0), LEIDEN_ITER (2), MIN_CLUSTER_SIZE (10), K_RESCUE (15),
-#      RESCUE_FRAC (0.7), LYM_MAX_DETECT (0.005), RESCUED_CLUSTER_FRAC (0.9), RESCUED_MIXED_TYPE (0.8)
+#      RESCUE_FRAC (0.7), LYM_MAX_DETECT (0.005), RESCUED_CLUSTER_FRAC (0.9), RESCUED_MIXED_TYPE (0.8),
+#      MIXED_PROTECT_CELLTYPES (SMC)
 
 suppressPackageStartupMessages({
   library(Seurat); library(SeuratObject); library(harmony); library(igraph)
@@ -81,6 +85,7 @@ resc_frac  <- as.numeric(Sys.getenv("RESCUE_FRAC", "0.7"))
 lym_max    <- as.numeric(Sys.getenv("LYM_MAX_DETECT", "0.005"))
 resc_cl_fr <- as.numeric(Sys.getenv("RESCUED_CLUSTER_FRAC", "0.9"))
 resc_mixed <- as.numeric(Sys.getenv("RESCUED_MIXED_TYPE", "0.8"))
+protect_ct <- setdiff(strsplit(Sys.getenv("MIXED_PROTECT_CELLTYPES", "SMC"), ",")[[1]], "none")
 SEED <- 42
 for (d in c(dirname(final_rds), table_dir, fig_dir)) dir.create(d, showWarnings = FALSE, recursive = TRUE)
 
@@ -274,7 +279,8 @@ chk <- m4[, {
        n_lymphocyte = sum(rescue_status == "lymphocyte"))
 }, by = cluster_5c]
 chk[, frac_rescued := round(n_rescued / n_nuclei, 3)]
-chk[, `:=`(mixed_lineage = frac_doublet > 0.5 & frac_second_lineage > 0.5,
+chk[, protected := main_cell_type %in% protect_ct]
+chk[, `:=`(mixed_lineage = frac_doublet > 0.5 & frac_second_lineage > 0.5 & !protected,
            rescued_mixed = frac_rescued >= resc_cl_fr & main_cell_type_frac < resc_mixed)]
 chk[, rescued_cluster := frac_rescued >= resc_cl_fr & !rescued_mixed & !mixed_lineage]
 chk[, remove := mixed_lineage | rescued_mixed]
