@@ -32,6 +32,7 @@
 | 23 | `23_internal_control.R` | 登录节点（`Rscript`，读第 21/22 步的小表） | CM 和 Endocardial 的 robust DEG（clean、非 shared、非 foreign_low、亚群支持）内部对照：limma eBayes 检验 logCPM(target) − logCPM(Fibroblast / Endothelial) 在 `~ sex + genotype` 下的基因型系数；分类 specific / specific_nominal / ref_not_expressed / shared_with_ref / inconclusive；输出 `results/tables/internal_control/`、`results/figures/internal_control/internal_control_scatter.png` |
 | 24a | `24a_make_gmt.R` | 登录节点（需要联网，只运行一次） | msigdbr 2026.1 小鼠基因集写成 GMT：GO BP、Reactome、WikiPathways、Hallmark（小鼠原生 MSigDB），KEGG（人 CP:KEGG_LEGACY 经直系同源映射）；输出 `reference/genesets/mm_*.gmt` |
 | 24 | `24_enrichment.R/.sh` | sbatch（4 CPU × 32 GB） | 每种细胞类型的 GSEA（fgseaMultilevel，排序统计量 sign(logFC)·−log10 P，基因集 15–500）和 ORA（clean DEG 的超几何检验 + BH，all/up/down 各需 ≥ 15 个 DEG，基因集 10–500，FDR ≤ 0.05）；technical/ambient 基因不参与；输出 `results/tables/enrichment/`（gsea_sig、ora_sig、enrichment_summary）和 `results/figures/enrichment/` |
+| 25 | `25_ic_pathways.R/.sh` | sbatch（2 CPU × 16 GB） | 全基因组内部对照（CM/Endocardial 参照 Fib+EC；EC 参照 Fib+CM；Fib 参照 EC+CM；limma 检验 logCPM 差值的基因型系数）→ ic_candidates（DEG_confirmed 与第 23 步规则一致；new_by_ic = 非 DEG、目标 P < 0.05、两个参照差值检验同向 P < 0.05 或一个不表达，探索性）；GSEA leading edge 与 ic_candidates 交叉，每种细胞类型取重叠最多的 10 条显著通路 → `target_specific_pathways.csv`；心脏主题通路条形图 `pathway_themes.png`（leading edge 按 target-specific/shared/other 堆叠）；输出 `results/tables/pathway_ic/`、`results/figures/pathway_ic/`、`work_dir/pathway_ic/` |
 
 需要安装的 R 包见 `03_install_R_packages.sh`、`05_install_R_packages.sh`、`07_install_Seurat.sh`，
 R 版本为 R/4.6.1。
