@@ -29,9 +29,17 @@
 #         parameters as step 15). A new cluster is removed (no re-embedding) if > 50% of its nuclei
 #         are doublets (carry >= 2 lineages, or scDblFinder doublet) AND > 50% carry its second
 #         lineage (most frequent carried lineage after the cluster's main one).
+#         Rescued-cluster rule (added after run 3403256): the KNN rescue only looks at confirmed
+#         neighbours without a distance cut, so rescued nuclei can re-form their old doublet cluster.
+#         A new cluster with >= RESCUED_CLUSTER_FRAC (0.9) rescued nuclei is
+#           removed  if its main cell type is < RESCUED_MIXED_TYPE (0.8) of its nuclei (the old
+#                    mixed doublet cluster re-formed, e.g. Fib+EC, Mac+EC, Peri+EC), or
+#           flagged  otherwise (one cell type, e.g. CM from CM+X clusters): kept, with
+#                    rescued_cluster = TRUE in the metadata, to exclude from subclustering / DE.
 # STEP 5  outputs:
 #   <FINAL_RDS>   ($SCRATCH/FSU_seq/work_dir/merged/final_annotated.rds) Seurat object with
-#                 cell_type_final, rescue_status (kept/rescued/lymphocyte), cluster_5c, umap/harmony
+#                 cell_type_final, rescue_status (kept/rescued/lymphocyte), cluster_5c,
+#                 rescued_cluster (TRUE = nucleus in a flagged rescued cluster), umap/harmony
 #   <TABLE_DIR>   ($SCRATCH/FSU_seq/results/tables) rescue_summary.csv, new_cluster_check.csv,
 #                 final_celltype_counts.csv
 #   <FIG_DIR>     ($SCRATCH/FSU_seq/results/figures) rescue_umap.pdf (+ PNGs for Drive)
@@ -42,7 +50,7 @@
 # Env: CB_DIR, FINAL_RDS, TABLE_DIR, FIG_DIR, STATE_JSON, LOWQ_CLUSTERS, DOUBLET_CLUSTERS,
 #      CELLTYPE_OVERRIDE, N_HVG (3000), N_PCS_COMPUTE (50), N_PCS (30), MAX_ITER_HARMONY (20),
 #      N_NEIGHBORS (20), RESOLUTION (1.0), LEIDEN_ITER (2), MIN_CLUSTER_SIZE (10), K_RESCUE (15),
-#      RESCUE_FRAC (0.7), LYM_MAX_DETECT (0.005)
+#      RESCUE_FRAC (0.7), LYM_MAX_DETECT (0.005), RESCUED_CLUSTER_FRAC (0.9), RESCUED_MIXED_TYPE (0.8)
 
 suppressPackageStartupMessages({
   library(Seurat); library(SeuratObject); library(harmony); library(igraph)
@@ -71,6 +79,8 @@ min_size   <- as.integer(Sys.getenv("MIN_CLUSTER_SIZE", "10"))
 k_resc     <- as.integer(Sys.getenv("K_RESCUE", "15"))
 resc_frac  <- as.numeric(Sys.getenv("RESCUE_FRAC", "0.7"))
 lym_max    <- as.numeric(Sys.getenv("LYM_MAX_DETECT", "0.005"))
+resc_cl_fr <- as.numeric(Sys.getenv("RESCUED_CLUSTER_FRAC", "0.9"))
+resc_mixed <- as.numeric(Sys.getenv("RESCUED_MIXED_TYPE", "0.8"))
 SEED <- 42
 for (d in c(dirname(final_rds), table_dir, fig_dir)) dir.create(d, showWarnings = FALSE, recursive = TRUE)
 
@@ -263,14 +273,22 @@ chk <- m4[, {
        frac_doublet = round(mean(n_lin >= 2 | scdbl), 3), n_rescued = sum(rescue_status == "rescued"),
        n_lymphocyte = sum(rescue_status == "lymphocyte"))
 }, by = cluster_5c]
-chk[, remove := frac_doublet > 0.5 & frac_second_lineage > 0.5]
+chk[, frac_rescued := round(n_rescued / n_nuclei, 3)]
+chk[, `:=`(mixed_lineage = frac_doublet > 0.5 & frac_second_lineage > 0.5,
+           rescued_mixed = frac_rescued >= resc_cl_fr & main_cell_type_frac < resc_mixed)]
+chk[, rescued_cluster := frac_rescued >= resc_cl_fr & !rescued_mixed & !mixed_lineage]
+chk[, remove := mixed_lineage | rescued_mixed]
+chk[, remove_reason := fifelse(mixed_lineage, "mixed_lineage", fifelse(rescued_mixed, "rescued_mixed_type", ""))]
 chk <- chk[order(as.integer(cluster_5c))]
 fwrite(chk, file.path(table_dir, "new_cluster_check.csv"))
 print(chk, nrows = 100)
 rm_cl <- chk[remove == TRUE, cluster_5c]
-message(sprintf("STEP 4: %d mixed cluster(s) removed: %s (%d nuclei)", length(rm_cl),
+flag_cl <- chk[rescued_cluster == TRUE, cluster_5c]
+message(sprintf("STEP 4: %d cluster(s) removed: %s (%d nuclei)", length(rm_cl),
                 paste(rm_cl, collapse = ", "), sum(chk[remove == TRUE, n_nuclei])))
-m4[, removed_step4 := cluster_5c %in% rm_cl]
+message(sprintf("STEP 4: %d rescued cluster(s) kept and flagged: %s (%d nuclei)", length(flag_cl),
+                paste(flag_cl, collapse = ", "), sum(chk[rescued_cluster == TRUE, n_nuclei])))
+m4[, `:=`(removed_step4 = cluster_5c %in% rm_cl, rescued_cluster = cluster_5c %in% flag_cl)]
 
 # ---- STEP 5: final object and outputs ----
 o4$cell_type_final <- factor(m4$cell_type, levels = CT_LEVELS)
@@ -278,6 +296,7 @@ o4$rescue_status <- factor(m4$rescue_status, levels = c("kept", "rescued", "lymp
 o4$cb_cluster_step15 <- m4$cb_cluster
 o4$lineage_carried <- m4$combo
 o4$removed_step4 <- m4$removed_step4
+o4$rescued_cluster <- m4$rescued_cluster
 if (length(rm_cl)) o4 <- subset(o4, cells = m4[removed_step4 == FALSE, cell])
 o4$cluster_5c <- droplevels(o4$cluster_5c)
 stopifnot(!anyNA(o4$cell_type_final))
@@ -286,11 +305,14 @@ message("saved ", final_rds, " (", ncol(o4), " nuclei)")
 
 md[, `:=`(in_final = cell %in% colnames(o4))]
 md[cell %in% m4$cell, cluster_5c := m4$cluster_5c[match(cell, m4$cell)]]
+md[, rescued_cluster := cell %in% m4[rescued_cluster == TRUE, cell]]
 fwrite(md[, .(cell, sample, cb_cluster, role, lineage, combo, n_lym, heme, lymphocyte, candidate, knn_top,
-              knn_frac, rescued, cell_type, rescue_status, cluster_5c, in_final)],
+              knn_frac, rescued, cell_type, rescue_status, cluster_5c, rescued_cluster, in_final)],
        file.path(dirname(final_rds), "rescue_per_cell.csv.gz"))
 fc <- dcast(as.data.table(o4@meta.data)[, .N, by = .(cell_type_final, orig.ident)], cell_type_final ~ orig.ident, value.var = "N", fill = 0)
 fc[, total := rowSums(.SD), .SDcols = -1]
+fl <- as.data.table(o4@meta.data)[, .(in_rescued_cluster = sum(rescued_cluster)), by = cell_type_final]
+fc <- merge(fc, fl, by = "cell_type_final", all.x = TRUE)
 fwrite(fc, file.path(table_dir, "final_celltype_counts.csv"))
 print(fc)
 
@@ -323,7 +345,9 @@ cl_lab <- ud[, .(u1 = median(u1), u2 = median(u2)), by = cluster]
 p3 <- ggplot(ud, aes(u1, u2, colour = cluster)) + geom_point(size = 0.05, shape = 16) +
   geom_text(data = cl_lab, aes(label = cluster), colour = "black", size = 2.6) +
   guides(colour = "none") + labs(x = "UMAP 1", y = "UMAP 2", title = "Leiden clusters after step 5C",
-                                  subtitle = if (length(rm_cl)) paste("removed mixed clusters:", paste(rm_cl, collapse = ", ")) else "no mixed cluster removed") + th
+                                  subtitle = sprintf("removed: %s | flagged rescued_cluster: %s",
+                                                  if (length(rm_cl)) paste(rm_cl, collapse = ", ") else "none",
+                                                  if (length(flag_cl)) paste(flag_cl, collapse = ", ") else "none")) + th
 pdf(file.path(fig_dir, "rescue_umap.pdf"), width = 9, height = 7)
 print(p1); print(p2); print(p3)
 invisible(dev.off())
@@ -336,6 +360,7 @@ st$completed <- I(unique(c(as.character(st$completed), "step_5C")))   # I(): sta
 st$updated <- format(Sys.time(), "%Y-%m-%d %H:%M:%S")
 st$step_5C <- list(script = "script/17_rescue_doublets.R", final_rds = final_rds, n_nuclei = ncol(o4),
                    n_rescued = sum(o4$rescue_status == "rescued"), n_lymphocyte = sum(o4$rescue_status == "lymphocyte"),
-                   doublet_clusters = I(dbl_cl), lowq_clusters = I(lowq), removed_step4 = I(rm_cl))
+                   doublet_clusters = I(dbl_cl), lowq_clusters = I(lowq), removed_step4 = I(rm_cl),
+                   rescued_clusters_flagged = I(flag_cl), n_in_rescued_cluster = sum(o4$rescued_cluster))
 write_json(st, state_json, auto_unbox = TRUE, pretty = TRUE)
 message("done")
