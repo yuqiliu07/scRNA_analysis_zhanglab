@@ -7,9 +7,13 @@
 #   MODE=umap  : UMAPs of the nuclei used for the cell-type DE (final object, flag not in DE_EXCLUDE_FLAGS,
 #                cell types tested in step 21): umap_DE_nuclei_by_cluster.png (step-15 Leiden cb_cluster, labelled,
 #                legend = cluster : majority cell type) and umap_DE_nuclei_by_sample.png. Needs the rds (sbatch).
-#   MODE=all   : both (default).
+#   MODE=subumap: umap_DE_nuclei_by_subcluster.png: the same nuclei on the step-19 compartment UMAPs (one panel per
+#                compartment: CM, EC, Fib, Mural, Immune; Schwann is not subclustered), coloured by subcluster with
+#                state labels; label-override nuclei (Epicardial / Lymphocyte) shown as their own group. Needs the
+#                step-19 <SUB_DIR>/<comp>/<comp>_subcluster.rds (sbatch).
+#   MODE=all   : table + umap + subumap (default).
 # Output: <OUT_DIR> ($SCRATCH/FSU_seq/results/presentation)
-# Env: MODE, FINAL_RDS, ANNOT_CSV, DE_NAME (de_celltype_fdr0.1_lfc0.25), DE21_DIR, DE_TABLE_DIR, OUT_DIR, DE_EXCLUDE_FLAGS (low_quality), TOP_GENES (5)
+# Env: MODE, FINAL_RDS, SUB_DIR ($SCRATCH/FSU_seq/work_dir/subcluster), ANNOT_CSV, DE_NAME (de_celltype_fdr0.1_lfc0.25), DE21_DIR, DE_TABLE_DIR, OUT_DIR, DE_EXCLUDE_FLAGS (low_quality), TOP_GENES (5)
 suppressPackageStartupMessages({ library(data.table); library(ggplot2) })
 scratch  <- Sys.getenv("SCRATCH", "/u/scratch/y/yuqi")
 mode     <- Sys.getenv("MODE", "all")
@@ -54,6 +58,13 @@ if (mode %in% c("table", "all")) {
   print(tb[, 1:12])
 }
 
+base <- function(p) p + coord_equal() + theme_void(base_size = 10) +
+  theme(plot.title = element_text(face = "bold"), legend.key.size = unit(0.35, "cm"))
+de_nuclei <- function() {
+  an <- fread(annot)[in_final == TRUE, .(cell, sample, flag, cell_type = cell_type_final, compartment, subcluster, state, label_override)]
+  an[!flag %in% excl & cell_type %in% tested]
+}
+
 if (mode %in% c("umap", "all")) {
   suppressPackageStartupMessages(library(Seurat))
   obj <- readRDS(rds)
@@ -61,9 +72,7 @@ if (mode %in% c("umap", "all")) {
   md <- cbind(md, as.data.table(Embeddings(obj, "umap")[, 1:2]))
   setnames(md, 3:4, c("UMAP_1", "UMAP_2"))
   rm(obj); invisible(gc())
-  an <- fread(annot)[in_final == TRUE, .(cell, sample, flag, cell_type = cell_type_final)]
-  md <- merge(md, an, by = "cell")
-  md <- md[!flag %in% excl & cell_type %in% tested]
+  md <- merge(md, de_nuclei()[, .(cell, sample, flag, cell_type)], by = "cell")
   message(sprintf("%d nuclei used for DE (flags excluded: %s; %d cell types)", nrow(md), paste(excl, collapse = ","), length(tested)))
   maj <- md[, .N, by = .(cb_cluster, cell_type)][order(-N)][, .SD[1], by = cb_cluster]
   lv <- maj[order(as.integer(cb_cluster)), cb_cluster]
@@ -71,8 +80,6 @@ if (mode %in% c("umap", "all")) {
   leg <- setNames(sprintf("%s: %s", lv, maj[match(lv, cb_cluster), cell_type]), lv)
   cen <- md[, .(UMAP_1 = median(UMAP_1), UMAP_2 = median(UMAP_2)), by = cluster]
   set.seed(1); md <- md[sample(.N)]
-  base <- function(p) p + coord_equal() + theme_void(base_size = 10) +
-    theme(plot.title = element_text(face = "bold"), legend.key.size = unit(0.35, "cm"))
   pal_cl <- grDevices::hcl.colors(length(lv), "Dark 3")
   p1 <- ggplot(md, aes(UMAP_1, UMAP_2, colour = cluster)) + geom_point(size = 0.05, alpha = 0.5, stroke = 0) +
     geom_text(data = cen, aes(label = cluster), colour = "black", size = 3, fontface = "bold") +
@@ -87,5 +94,36 @@ if (mode %in% c("umap", "all")) {
     guides(colour = guide_legend(override.aes = list(size = 2.5, alpha = 1))) +
     labs(title = sprintf("Nuclei used for cell-type DE (n = %s), by sample", format(nrow(md), big.mark = ",")))
   ggsave(file.path(out_dir, "umap_DE_nuclei_by_sample.png"), base(p2), width = 10, height = 8, dpi = 200, bg = "white")
+}
+if (mode %in% c("subumap", "all")) {
+  suppressPackageStartupMessages({ library(Seurat); library(patchwork) })
+  sub_dir <- Sys.getenv("SUB_DIR", file.path(scratch, "FSU_seq/work_dir/subcluster"))
+  dn <- de_nuclei()
+  dn[, grp := fifelse(label_override, paste0(cell_type, " (label override)"), subcluster)]
+  dn[, lab := fifelse(label_override, grp, paste0(subcluster, ": ", state))]
+  plots <- list()
+  for (cp in c("CM", "EC", "Fib", "Mural", "Immune")) {
+    o <- readRDS(file.path(sub_dir, cp, paste0(cp, "_subcluster.rds")))
+    e <- as.data.table(Embeddings(o, "umap")[, 1:2], keep.rownames = "cell"); setnames(e, 2:3, c("UMAP_1", "UMAP_2"))
+    rm(o); invisible(gc())
+    x <- merge(e, dn[compartment == cp], by = "cell")
+    message(sprintf("%s: %d DE nuclei on the subcluster UMAP (%d in the compartment table)", cp, nrow(x), dn[compartment == cp, .N]))
+    lv <- unique(x[, .(grp, lab, n = suppressWarnings(as.integer(sub(".*_", "", grp))))][order(is.na(n), n, grp)])
+    x[, grp := factor(grp, levels = lv$grp)]
+    cen <- x[, .(UMAP_1 = median(UMAP_1), UMAP_2 = median(UMAP_2)), by = grp]
+    cen[, txt := sub("^[^_]+_", "", sub(" \\(label override\\)", "*", grp))]
+    set.seed(1); x <- x[sample(.N)]
+    pal <- grDevices::hcl.colors(nrow(lv), "Dark 3")
+    plots[[cp]] <- base(ggplot(x, aes(UMAP_1, UMAP_2, colour = grp)) + geom_point(size = 0.08, alpha = 0.5, stroke = 0) +
+      geom_text(data = cen, aes(label = txt), colour = "black", size = 3, fontface = "bold") +
+      scale_colour_manual(values = pal, labels = setNames(lv$lab, lv$grp), name = NULL) +
+      guides(colour = guide_legend(override.aes = list(size = 2.5, alpha = 1), ncol = 1)) +
+      labs(title = sprintf("%s (n = %s)", cp, format(nrow(x), big.mark = ","))))
+  }
+  p <- wrap_plots(plots, ncol = 3) + plot_annotation(
+    title = sprintf("Nuclei used for cell-type DE, by subcluster (step-19 compartment UMAPs; n = %s)", format(nrow(dn[compartment != "Schwann"]), big.mark = ",")),
+    subtitle = "label = subcluster number; * = Epicardial / Lymphocyte nuclei kept by label override; low_quality subclusters excluded; Schwann not subclustered",
+    theme = theme(plot.title = element_text(face = "bold", size = 14)))
+  ggsave(file.path(out_dir, "umap_DE_nuclei_by_subcluster.png"), p, width = 24, height = 14, dpi = 170, bg = "white")
 }
 message("done")
