@@ -1,6 +1,7 @@
 #!/usr/bin/env Rscript
 # Step 26: presentation figures / table.
-#   MODE=table : de_celltype_tags_logfc.csv, one row per DE-tested cell type (step 21): DEG counts, tag fractions
+#   MODE=table : de_celltype_tags_logfc.csv, one row per DE-tested cell type (default: step 21b, DEG = FDR < 0.1 and
+#                |logFC| >= 0.25; DE_NAME=de_celltype for the step-21 FDR < 0.05 version): DEG counts, tag fractions
 #                (technical / ambient / shared / clean, up / down) and logFC of the DEGs (median, range, per tag),
 #                plus the top clean DEGs with their logFC. Reads only step-21 tables (login node is fine).
 #   MODE=umap  : UMAPs of the nuclei used for the cell-type DE (final object, flag not in DE_EXCLUDE_FLAGS,
@@ -8,14 +9,15 @@
 #                legend = cluster : majority cell type) and umap_DE_nuclei_by_sample.png. Needs the rds (sbatch).
 #   MODE=all   : both (default).
 # Output: <OUT_DIR> ($SCRATCH/FSU_seq/results/presentation)
-# Env: MODE, FINAL_RDS, ANNOT_CSV, DE21_DIR, DE_TABLE_DIR, OUT_DIR, DE_EXCLUDE_FLAGS (low_quality), TOP_GENES (5)
+# Env: MODE, FINAL_RDS, ANNOT_CSV, DE_NAME (de_celltype_fdr0.1_lfc0.25), DE21_DIR, DE_TABLE_DIR, OUT_DIR, DE_EXCLUDE_FLAGS (low_quality), TOP_GENES (5)
 suppressPackageStartupMessages({ library(data.table); library(ggplot2) })
 scratch  <- Sys.getenv("SCRATCH", "/u/scratch/y/yuqi")
 mode     <- Sys.getenv("MODE", "all")
 rds      <- Sys.getenv("FINAL_RDS", file.path(scratch, "FSU_seq/work_dir/merged/final_annotated.rds"))
 annot    <- Sys.getenv("ANNOT_CSV", file.path(scratch, "FSU_seq/work_dir/merged/final_annotation_per_cell.csv.gz"))
-de21_dir <- Sys.getenv("DE21_DIR", file.path(scratch, "FSU_seq/work_dir/de_celltype"))
-de_tab   <- Sys.getenv("DE_TABLE_DIR", file.path(scratch, "FSU_seq/results/tables/de_celltype"))
+de_name  <- Sys.getenv("DE_NAME", "de_celltype_fdr0.1_lfc0.25")
+de21_dir <- Sys.getenv("DE21_DIR", file.path(scratch, "FSU_seq/work_dir", de_name))
+de_tab   <- Sys.getenv("DE_TABLE_DIR", file.path(scratch, "FSU_seq/results/tables", de_name))
 out_dir  <- Sys.getenv("OUT_DIR", file.path(scratch, "FSU_seq/results/presentation"))
 excl     <- setdiff(strsplit(Sys.getenv("DE_EXCLUDE_FLAGS", "low_quality"), ",")[[1]], "none")
 top_g    <- as.integer(Sys.getenv("TOP_GENES", "5"))
@@ -43,7 +45,9 @@ if (mode %in% c("table", "all")) {
                median_abs_logFC_shared = r2(median(abs(logFC[shared]))),
                top_clean_up = top(.SD, 1), top_clean_down = top(.SD, -1)), by = cell_type]
   for (j in names(tb)) if (is.numeric(tb[[j]])) set(tb, which(is.infinite(tb[[j]]) | is.nan(tb[[j]])), j, NA)
-  tb <- merge(summ[status == "tested", .(cell_type, n_nuclei, n_genes_tested)], tb, by = "cell_type", all.x = TRUE)
+  tb <- merge(summ[status == "tested", .(cell_type, n_nuclei, n_genes_tested, fdr_cut,
+                                         lfc_cut = if (any(de$is_DEG != de$is_DEG_lfc)) NA_real_ else lfc_cut)],
+              tb, by = "cell_type", all.x = TRUE)
   tb[is.na(n_DEG), n_DEG := 0L]
   tb <- tb[order(-n_DEG, -n_nuclei)]
   fwrite(tb, file.path(out_dir, "de_celltype_tags_logfc.csv"))
