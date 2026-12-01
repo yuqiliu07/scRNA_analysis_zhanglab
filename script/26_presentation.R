@@ -4,16 +4,16 @@
 #                |logFC| >= 0.25; DE_NAME=de_celltype for the step-21 FDR < 0.05 version): DEG counts, tag fractions
 #                (technical / ambient / shared / clean, up / down) and logFC of the DEGs (median, range, per tag),
 #                plus the top clean DEGs with their logFC. Reads only step-21 tables (login node is fine).
-#   MODE=umap  : UMAPs of the nuclei used for the cell-type DE (final object, flag not in DE_EXCLUDE_FLAGS,
-#                cell types tested in step 21): umap_DE_nuclei_by_cluster.png (step-15 Leiden cb_cluster, labelled,
-#                legend = cluster : majority cell type) and umap_DE_nuclei_by_sample.png. Needs the rds (sbatch).
-#   MODE=subumap: umap_DE_nuclei_by_subcluster.png: the same nuclei on the step-19 compartment UMAPs (one panel per
-#                compartment: CM, EC, Fib, Mural, Immune; Schwann is not subclustered), coloured by subcluster with
-#                state labels; label-override nuclei (Epicardial / Lymphocyte) shown as their own group. Needs the
-#                step-19 <SUB_DIR>/<comp>/<comp>_subcluster.rds (sbatch).
+#   MODE=umap  : final refined nuclei (step 20; suspected doublets removed; flag not in UMAP_EXCLUDE_FLAGS, default
+#                low_quality), UMAP recomputed on the step-17 Harmony embedding (PCs 1-30, k = 20, seed 42):
+#                umap_by_cluster.png (final cell types) and umap_by_sample.png. Needs the rds (sbatch).
+#   MODE=subumap: umap_by_subcluster.png: the same nuclei per compartment (CM, EC, Fib, Mural, Immune; Schwann not
+#                subclustered), UMAP recomputed on the step-19 compartment Harmony embedding, coloured by refined
+#                subcluster (state); label-override nuclei (Epicardial / Lymphocyte) shown as their own group.
+#                Coordinates: <COORD_DIR> (work_dir/presentation) umap_final_{global,subcluster}.csv.gz
 #   MODE=all   : table + umap + subumap (default).
 # Output: <OUT_DIR> ($SCRATCH/FSU_seq/results/presentation)
-# Env: MODE, FINAL_RDS, SUB_DIR ($SCRATCH/FSU_seq/work_dir/subcluster), ANNOT_CSV, DE_NAME (de_celltype_fdr0.1_lfc0.25), DE21_DIR, DE_TABLE_DIR, OUT_DIR, DE_EXCLUDE_FLAGS (low_quality), TOP_GENES (5)
+# Env: MODE, FINAL_RDS, SUB_DIR ($SCRATCH/FSU_seq/work_dir/subcluster), COORD_DIR, UMAP_EXCLUDE_FLAGS (low_quality), ANNOT_CSV, DE_NAME (de_celltype_fdr0.1_lfc0.25), DE21_DIR, DE_TABLE_DIR, OUT_DIR, DE_EXCLUDE_FLAGS (low_quality), TOP_GENES (5)
 suppressPackageStartupMessages({ library(data.table); library(ggplot2) })
 scratch  <- Sys.getenv("SCRATCH", "/u/scratch/y/yuqi")
 mode     <- Sys.getenv("MODE", "all")
@@ -60,54 +60,69 @@ if (mode %in% c("table", "all")) {
 
 base <- function(p) p + coord_equal() + theme_void(base_size = 10) +
   theme(plot.title = element_text(face = "bold"), legend.key.size = unit(0.35, "cm"))
-de_nuclei <- function() {
+# final refined nuclei (step 20: suspected doublets removed), flag not in UMAP_EXCLUDE_FLAGS (default low_quality)
+final_nuclei <- function() {
   an <- fread(annot)[in_final == TRUE, .(cell, sample, flag, cell_type = cell_type_final, compartment, subcluster, state, label_override)]
-  an[!flag %in% excl & cell_type %in% tested]
+  an[!flag %in% umap_excl]
 }
+umap_excl <- setdiff(strsplit(Sys.getenv("UMAP_EXCLUDE_FLAGS", "low_quality"), ",")[[1]], "none")
+coord_dir <- Sys.getenv("COORD_DIR", file.path(scratch, "FSU_seq/work_dir/presentation"))
+dir.create(coord_dir, showWarnings = FALSE, recursive = TRUE)
+SEED <- 42; n_pcs <- 30L; n_nb <- 20L   # same as steps 17 / 19
+excl_txt <- if (length(umap_excl)) paste(umap_excl, collapse = ", ") else "none"
 
 if (mode %in% c("umap", "all")) {
   suppressPackageStartupMessages(library(Seurat))
+  fn <- final_nuclei()
   obj <- readRDS(rds)
-  md <- data.table(cell = colnames(obj), cb_cluster = as.character(obj$cb_cluster))
-  md <- cbind(md, as.data.table(Embeddings(obj, "umap")[, 1:2]))
-  setnames(md, 3:4, c("UMAP_1", "UMAP_2"))
+  obj <- subset(obj, cells = intersect(colnames(obj), fn$cell))
+  obj <- RunUMAP(obj, reduction = "harmony", dims = 1:n_pcs, n.neighbors = n_nb, seed.use = SEED,
+                 reduction.name = "umap_final", reduction.key = "umapfinal_", verbose = FALSE)
+  md <- as.data.table(Embeddings(obj, "umap_final")[, 1:2], keep.rownames = "cell"); setnames(md, 2:3, c("UMAP_1", "UMAP_2"))
   rm(obj); invisible(gc())
-  md <- merge(md, de_nuclei()[, .(cell, sample, flag, cell_type)], by = "cell")
-  message(sprintf("%d nuclei used for DE (flags excluded: %s; %d cell types)", nrow(md), paste(excl, collapse = ","), length(tested)))
-  maj <- md[, .N, by = .(cb_cluster, cell_type)][order(-N)][, .SD[1], by = cb_cluster]
-  lv <- maj[order(as.integer(cb_cluster)), cb_cluster]
-  md[, cluster := factor(cb_cluster, levels = lv)]
-  leg <- setNames(sprintf("%s: %s", lv, maj[match(lv, cb_cluster), cell_type]), lv)
-  cen <- md[, .(UMAP_1 = median(UMAP_1), UMAP_2 = median(UMAP_2)), by = cluster]
+  md <- merge(md, fn, by = "cell")
+  fwrite(md[, .(cell, UMAP_1, UMAP_2)], file.path(coord_dir, "umap_final_global.csv.gz"))
+  message(sprintf("%d final nuclei re-embedded (flags excluded: %s)", nrow(md), excl_txt))
+  lv <- md[, .N, by = cell_type][order(-N)]
+  md[, cell_type := factor(cell_type, levels = lv$cell_type)]
+  leg <- setNames(sprintf("%s (%s)", lv$cell_type, format(lv$N, big.mark = ",")), lv$cell_type)
+  cen <- md[, .(UMAP_1 = median(UMAP_1), UMAP_2 = median(UMAP_2)), by = cell_type]
   set.seed(1); md <- md[sample(.N)]
-  pal_cl <- grDevices::hcl.colors(length(lv), "Dark 3")
-  p1 <- ggplot(md, aes(UMAP_1, UMAP_2, colour = cluster)) + geom_point(size = 0.05, alpha = 0.5, stroke = 0) +
-    geom_text(data = cen, aes(label = cluster), colour = "black", size = 3, fontface = "bold") +
-    scale_colour_manual(values = pal_cl, labels = leg, name = "cluster: cell type") +
-    guides(colour = guide_legend(override.aes = list(size = 2.5, alpha = 1), ncol = 2)) +
-    labs(title = sprintf("Nuclei used for cell-type DE (n = %s), by cluster", format(nrow(md), big.mark = ",")))
-  ggsave(file.path(out_dir, "umap_DE_nuclei_by_cluster.png"), base(p1), width = 12, height = 8, dpi = 200, bg = "white")
+  pal_ct <- grDevices::hcl.colors(nrow(lv), "Dark 3")
+  ttl <- sprintf("Final annotated nuclei (n = %s)", format(nrow(md), big.mark = ","))
+  subt <- sprintf("UMAP recomputed on the refined object (Harmony PCs 1-%d, k = %d); suspected doublets removed; excluded flags: %s", n_pcs, n_nb, excl_txt)
+  p1 <- ggplot(md, aes(UMAP_1, UMAP_2, colour = cell_type)) + geom_point(size = 0.05, alpha = 0.5, stroke = 0) +
+    ggrepel::geom_text_repel(data = cen, aes(label = cell_type), colour = "black", size = 3.2, fontface = "bold", seed = 1,
+                             min.segment.length = 0.2, segment.size = 0.2) +
+    scale_colour_manual(values = pal_ct, labels = leg, name = "cell type (n)") +
+    guides(colour = guide_legend(override.aes = list(size = 2.5, alpha = 1))) +
+    labs(title = paste0(ttl, ", by cell type"), subtitle = subt)
+  ggsave(file.path(out_dir, "umap_by_cluster.png"), base(p1), width = 12, height = 8, dpi = 200, bg = "white")
   sl <- data.table(sample = LETTERS[1:8], lab = sprintf("%s (%s, %s)", LETTERS[1:8], rep(c("WT", "I4M"), each = 4), rep(c("M", "M", "F", "F"), 2)))
   pal_s <- c("#08519c", "#3182bd", "#6baed6", "#9ecae1", "#a50f15", "#de2d26", "#fb6a4a", "#fcae91")
   p2 <- ggplot(md, aes(UMAP_1, UMAP_2, colour = sample)) + geom_point(size = 0.05, alpha = 0.5, stroke = 0) +
     scale_colour_manual(values = setNames(pal_s, sl$sample), labels = setNames(sl$lab, sl$sample), name = "sample") +
     guides(colour = guide_legend(override.aes = list(size = 2.5, alpha = 1))) +
-    labs(title = sprintf("Nuclei used for cell-type DE (n = %s), by sample", format(nrow(md), big.mark = ",")))
-  ggsave(file.path(out_dir, "umap_DE_nuclei_by_sample.png"), base(p2), width = 10, height = 8, dpi = 200, bg = "white")
+    labs(title = paste0(ttl, ", by sample"), subtitle = subt)
+  ggsave(file.path(out_dir, "umap_by_sample.png"), base(p2), width = 11, height = 8, dpi = 200, bg = "white")
 }
 if (mode %in% c("subumap", "all")) {
   suppressPackageStartupMessages({ library(Seurat); library(patchwork) })
   sub_dir <- Sys.getenv("SUB_DIR", file.path(scratch, "FSU_seq/work_dir/subcluster"))
-  dn <- de_nuclei()
-  dn[, grp := fifelse(label_override, paste0(cell_type, " (label override)"), subcluster)]
-  dn[, lab := fifelse(label_override, grp, paste0(subcluster, ": ", state))]
-  plots <- list()
+  fn <- final_nuclei()
+  fn[, grp := fifelse(label_override, paste0(cell_type, " (label override)"), subcluster)]
+  fn[, lab := fifelse(label_override, grp, paste0(subcluster, ": ", state))]
+  plots <- list(); crd <- list()
   for (cp in c("CM", "EC", "Fib", "Mural", "Immune")) {
     o <- readRDS(file.path(sub_dir, cp, paste0(cp, "_subcluster.rds")))
-    e <- as.data.table(Embeddings(o, "umap")[, 1:2], keep.rownames = "cell"); setnames(e, 2:3, c("UMAP_1", "UMAP_2"))
+    o <- subset(o, cells = intersect(colnames(o), fn[compartment == cp, cell]))
+    o <- RunUMAP(o, reduction = "harmony", dims = 1:n_pcs, n.neighbors = n_nb, seed.use = SEED,
+                 reduction.name = "umap_final", reduction.key = "umapfinal_", verbose = FALSE)
+    e <- as.data.table(Embeddings(o, "umap_final")[, 1:2], keep.rownames = "cell"); setnames(e, 2:3, c("UMAP_1", "UMAP_2"))
     rm(o); invisible(gc())
-    x <- merge(e, dn[compartment == cp], by = "cell")
-    message(sprintf("%s: %d DE nuclei on the subcluster UMAP (%d in the compartment table)", cp, nrow(x), dn[compartment == cp, .N]))
+    x <- merge(e, fn[compartment == cp], by = "cell")
+    crd[[cp]] <- x[, .(compartment = cp, cell, UMAP_1, UMAP_2)]
+    message(sprintf("%s: %d final nuclei re-embedded (%d in the annotation table)", cp, nrow(x), fn[compartment == cp, .N]))
     lv <- unique(x[, .(grp, lab, n = suppressWarnings(as.integer(sub(".*_", "", grp))))][order(is.na(n), n, grp)])
     x[, grp := factor(grp, levels = lv$grp)]
     cen <- x[, .(UMAP_1 = median(UMAP_1), UMAP_2 = median(UMAP_2)), by = grp]
@@ -120,10 +135,13 @@ if (mode %in% c("subumap", "all")) {
       guides(colour = guide_legend(override.aes = list(size = 2.5, alpha = 1), ncol = 1)) +
       labs(title = sprintf("%s (n = %s)", cp, format(nrow(x), big.mark = ","))))
   }
+  fwrite(rbindlist(crd), file.path(coord_dir, "umap_final_subcluster.csv.gz"))
   p <- wrap_plots(plots, ncol = 3) + plot_annotation(
-    title = sprintf("Nuclei used for cell-type DE, by subcluster (step-19 compartment UMAPs; n = %s)", format(nrow(dn[compartment != "Schwann"]), big.mark = ",")),
-    subtitle = "label = subcluster number; * = Epicardial / Lymphocyte nuclei kept by label override; low_quality subclusters excluded; Schwann not subclustered",
+    title = sprintf("Final annotated nuclei by subcluster (n = %s)", format(sum(vapply(crd, nrow, 0L)), big.mark = ",")),
+    subtitle = sprintf(paste("UMAP recomputed per compartment on the refined nuclei (compartment Harmony PCs 1-%d, k = %d); label = subcluster number;",
+                             "* = Epicardial / Lymphocyte nuclei kept by label override; suspected doublets removed; excluded flags: %s; Schwann not subclustered"),
+                       n_pcs, n_nb, excl_txt),
     theme = theme(plot.title = element_text(face = "bold", size = 14)))
-  ggsave(file.path(out_dir, "umap_DE_nuclei_by_subcluster.png"), p, width = 24, height = 14, dpi = 170, bg = "white")
+  ggsave(file.path(out_dir, "umap_by_subcluster.png"), p, width = 24, height = 14, dpi = 170, bg = "white")
 }
 message("done")
