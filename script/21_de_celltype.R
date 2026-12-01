@@ -10,6 +10,9 @@
 # edgeR: filterByExpr(group = genotype), TMM, design ~ sex + genotype (WT reference),
 #   estimateDisp, glmQLFit (robust), glmQLFTest on genotypeI4M. logFC = log2(I4M / WT). BH FDR per
 #   cell type. DEG = FDR < FDR_CUT (0.05); is_DEG_lfc additionally |logFC| >= LFC_CUT (0.5).
+#   DEG_REQUIRE_LFC=1: DEG = FDR < FDR_CUT AND |logFC| >= LFC_CUT (tags, summary and volcano then use it).
+#   DE_NAME (default de_celltype): name of the table / figure subfolders and of the pipeline-state entry, so
+#   a run with other cut-offs (e.g. 21b) does not overwrite the default one.
 # Tags (per gene, per cell type):
 #   technical  ^mt-, ^Rp[ls], Gm42418, Cmss1, Lars2, Malat1, AY036118 (same list as step 19), ^Hb[ab]-
 #   ambient    in the top AMBIENT_TOP (200) genes of the CellBender ambient profile (mean of the 8
@@ -20,10 +23,10 @@
 # Outputs
 #   <DE_DIR> ($SCRATCH/FSU_seq/work_dir/de_celltype): pseudobulk_de.rds (counts used), de_<ct>.csv (all
 #            tested genes), de_all_celltypes.csv.gz
-#   <TABLE_DIR>/de_celltype: de_summary.csv, de_deg_all.csv (FDR < FDR_CUT, all cell types)
-#   <FIG_DIR>/de_celltype: volcano_all.png (one panel per cell type), volcano_<ct>.png, volcano.pdf
+#   <TABLE_DIR>/<DE_NAME>: de_summary.csv, de_deg_all.csv (DEGs, all cell types)
+#   <FIG_DIR>/<DE_NAME>: volcano_all.png (one panel per cell type), volcano_<ct>.png, volcano.pdf
 # Env: FINAL_RDS, CB_ROOT, DE_DIR, TABLE_DIR, FIG_DIR, STATE_JSON, DE_EXCLUDE_FLAGS, MIN_NUCLEI,
-#      MIN_REPS, FDR_CUT, LFC_CUT, AMBIENT_TOP, AMBIENT_RATIO, SHARED_MIN
+#      MIN_REPS, FDR_CUT, LFC_CUT, DEG_REQUIRE_LFC (0), DE_NAME, AMBIENT_TOP, AMBIENT_RATIO, SHARED_MIN
 suppressPackageStartupMessages({
   library(Seurat); library(SeuratObject); library(Matrix); library(data.table); library(edgeR)
   library(ggplot2); library(ggrepel); library(rhdf5); library(jsonlite)
@@ -32,14 +35,16 @@ scratch    <- Sys.getenv("SCRATCH", "/u/scratch/y/yuqi")
 final_rds  <- Sys.getenv("FINAL_RDS", file.path(scratch, "FSU_seq/work_dir/merged/final_annotated.rds"))
 cb_root    <- Sys.getenv("CB_ROOT", file.path(scratch, "FSU_seq/work_dir/cellbender_mm10"))
 de_dir     <- Sys.getenv("DE_DIR", file.path(scratch, "FSU_seq/work_dir/de_celltype"))
-table_dir  <- file.path(Sys.getenv("TABLE_DIR", file.path(scratch, "FSU_seq/results/tables")), "de_celltype")
-fig_dir    <- file.path(Sys.getenv("FIG_DIR", file.path(scratch, "FSU_seq/results/figures")), "de_celltype")
+de_name    <- Sys.getenv("DE_NAME", "de_celltype")
+table_dir  <- file.path(Sys.getenv("TABLE_DIR", file.path(scratch, "FSU_seq/results/tables")), de_name)
+fig_dir    <- file.path(Sys.getenv("FIG_DIR", file.path(scratch, "FSU_seq/results/figures")), de_name)
 state_json <- Sys.getenv("STATE_JSON", file.path(scratch, "FSU_seq/pipeline_state.json"))
 excl_flags <- setdiff(strsplit(Sys.getenv("DE_EXCLUDE_FLAGS", "low_quality"), ",")[[1]], "none")
 min_nuc    <- as.integer(Sys.getenv("MIN_NUCLEI", "10"))
 min_reps   <- as.integer(Sys.getenv("MIN_REPS", "3"))
 fdr_cut    <- as.numeric(Sys.getenv("FDR_CUT", "0.05"))
 lfc_cut    <- as.numeric(Sys.getenv("LFC_CUT", "0.5"))
+req_lfc    <- Sys.getenv("DEG_REQUIRE_LFC", "0") == "1"
 amb_top    <- as.integer(Sys.getenv("AMBIENT_TOP", "200"))
 amb_ratio  <- as.numeric(Sys.getenv("AMBIENT_RATIO", "5"))
 shared_min <- as.integer(Sys.getenv("SHARED_MIN", "3"))
@@ -134,6 +139,7 @@ de[, technical := is_technical(gene)]
 de[, ambient := !is.na(ambient_rank) & ambient_rank <= amb_top & top_expr_cell_type != cell_type & ratio_top_vs_self >= amb_ratio]
 de[, `:=`(is_DEG = FDR < fdr_cut, direction = fifelse(logFC > 0, "up", "down"))]
 de[, is_DEG_lfc := is_DEG & abs(logFC) >= lfc_cut]
+if (req_lfc) de[, is_DEG := is_DEG_lfc]
 sh <- de[is_DEG == TRUE, .(n_ct_up = sum(direction == "up"), n_ct_down = sum(direction == "down"),
                            cts_up = paste(cell_type[direction == "up"], collapse = ";"),
                            cts_down = paste(cell_type[direction == "down"], collapse = ";")), by = gene]
@@ -184,6 +190,7 @@ vol <- function(d, base = 9, labs_on = TRUE) {
     geom_point(data = d[cls != "n.s."], aes(colour = cls, shape = shared), size = 1.2) +
     geom_hline(data = thr, aes(yintercept = y), linetype = 2, linewidth = 0.3, colour = "grey40") +
     geom_vline(xintercept = 0, linewidth = 0.3, colour = "grey60") +
+    (if (req_lfc) geom_vline(xintercept = c(-lfc_cut, lfc_cut), linetype = 2, linewidth = 0.3, colour = "grey40") else NULL) +
     scale_colour_manual(values = pal, drop = FALSE, name = NULL) +
     scale_shape_manual(values = c(`FALSE` = 16, `TRUE` = 17), labels = c(`FALSE` = "cell-type specific", `TRUE` = sprintf("shared (>= %d cell types)", shared_min)), name = NULL) +
     guides(colour = guide_legend(override.aes = list(size = 2.5, shape = 16)), shape = guide_legend(override.aes = list(size = 2.5))) +
@@ -198,7 +205,8 @@ n_lab <- summ[status == "tested", setNames(sprintf("%s\n%d DEG (%d clean)", cell
 dd <- copy(de)[, cell_type := factor(n_lab[as.character(cell_type)], levels = n_lab[tested])]
 pa <- vol(dd) + facet_wrap(~ cell_type, scales = "free", ncol = 4) +
   labs(title = "Pseudobulk DE per cell type, I4M vs WT (edgeR QL, ~ sex + genotype)",
-       subtitle = sprintf("DEG = FDR < %.2f (dashed line); labels = top %d clean DEG; low_quality nuclei excluded", fdr_cut, lab_n))
+       subtitle = sprintf("DEG = FDR < %.2f%s (dashed lines); labels = top %d clean DEG; low_quality nuclei excluded", fdr_cut,
+                         if (req_lfc) sprintf(" and |logFC| >= %.2f", lfc_cut) else "", lab_n))
 ggsave(file.path(fig_dir, "volcano_all.png"), pa, width = 15, height = 4 * ceiling(length(tested) / 4) + 1, dpi = 150)
 pdf(file.path(fig_dir, "volcano.pdf"), width = 7, height = 6.5)
 for (ct in tested) {
@@ -210,10 +218,11 @@ invisible(dev.off())
 
 # ---- pipeline state ----
 st <- if (file.exists(state_json)) read_json(state_json, simplifyVector = TRUE) else list(completed = character(0))
-st$completed <- I(unique(c(as.character(st$completed), "step_21_de_celltype")))
+st_key <- paste0("step_21_", de_name)
+st$completed <- I(unique(c(as.character(st$completed), st_key)))
 st$updated <- format(Sys.time(), "%Y-%m-%d %H:%M:%S")
-st$step_21_de_celltype <- list(script = "script/21_de_celltype.R", de_dir = de_dir, method = "edgeR QL, ~ sex + genotype",
-                               exclude_flags = I(excl_flags), fdr_cut = fdr_cut, tested = I(tested),
+st[[st_key]] <- list(script = "script/21_de_celltype.R", de_dir = de_dir, method = "edgeR QL, ~ sex + genotype",
+                               exclude_flags = I(excl_flags), fdr_cut = fdr_cut, lfc_cut = if (req_lfc) lfc_cut else NA, tested = I(tested),
                                skipped = I(summ[status != "tested", cell_type]), n_DEG_total = sum(de$is_DEG))
 write_json(st, state_json, auto_unbox = TRUE, pretty = TRUE)
 message("done")
