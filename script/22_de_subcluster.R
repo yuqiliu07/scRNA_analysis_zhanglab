@@ -33,7 +33,8 @@
 #            DEGs), celltype_deg_attribution.csv
 #          <FIG_DIR>/de_subcluster: deg_counts.png, logfc_heatmap_<comp>.png
 # Env: FINAL_RDS, DE21_DIR, DE_DIR, TABLE_DIR, FIG_DIR, CB_ROOT, STATE_JSON, SUB_FLAGS, MIN_NUCLEI,
-#      MIN_REPS, FDR_CUT, AMBIENT_TOP, AMBIENT_RATIO, HEATMAP_PER_SC (5)
+#      MIN_REPS, FDR_CUT, LFC_CUT (0.25), DEG_REQUIRE_LFC (0; 1 = subcluster DEG also needs |logFC| >= LFC_CUT),
+#      AMBIENT_TOP, AMBIENT_RATIO, HEATMAP_PER_SC (5)
 suppressPackageStartupMessages({
   library(Seurat); library(SeuratObject); library(Matrix); library(data.table); library(edgeR)
   library(ggplot2); library(rhdf5); library(jsonlite)
@@ -51,6 +52,8 @@ sub_flags  <- strsplit(Sys.getenv("SUB_FLAGS", "ok,review"), ",")[[1]]
 min_nuc    <- as.integer(Sys.getenv("MIN_NUCLEI", "10"))
 min_reps   <- as.integer(Sys.getenv("MIN_REPS", "3"))
 fdr_cut    <- as.numeric(Sys.getenv("FDR_CUT", "0.05"))
+lfc_cut    <- as.numeric(Sys.getenv("LFC_CUT", "0.25"))
+req_lfc    <- Sys.getenv("DEG_REQUIRE_LFC", "0") == "1"
 amb_top    <- as.integer(Sys.getenv("AMBIENT_TOP", "200"))
 amb_ratio  <- as.numeric(Sys.getenv("AMBIENT_RATIO", "5"))
 hm_per_sc  <- as.integer(Sys.getenv("HEATMAP_PER_SC", "5"))
@@ -143,6 +146,7 @@ de <- rbindlist(res)
 de <- merge(de, sc_info[, .(subcluster, compartment, state, cell_type = main_cell_type)], by = "subcluster")
 de <- add_tags(de)
 de[, `:=`(is_DEG = FDR < fdr_cut, direction = fifelse(logFC > 0, "up", "down"))]
+if (req_lfc) de[, is_DEG := is_DEG & abs(logFC) >= lfc_cut]
 
 # ---- (b) specificity within each compartment ----
 spec <- list(); het <- list()

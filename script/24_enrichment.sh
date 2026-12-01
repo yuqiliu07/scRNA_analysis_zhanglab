@@ -18,17 +18,15 @@ module purge
 module load R/4.6.1
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 
-TABLE_DIR=${TABLE_DIR:-$SCRATCH/FSU_seq/results/tables}
-FIG_DIR=${FIG_DIR:-$SCRATCH/FSU_seq/results/figures}
 GDRIVE_ROOT=${GDRIVE_ROOT:-gdrive:FSU_seq_results}
-export TABLE_DIR FIG_DIR
+. $HOME/scrna_project/script/de_version.sh   # DE_VERSION（可选）选择 DE 版本
 ls $SCRATCH/FSU_seq/reference/genesets/mm_*.gmt >/dev/null   # GMT 必须已存在
 Rscript $HOME/scrna_project/script/24_enrichment.R
 
 if [ "$GDRIVE_ROOT" = "none" ]; then echo "跳过上传"; exit 0; fi
 # 只传显著结果表、汇总和 PNG；全部检验结果、GMT 留在 Hoffman
-rclone copy  $TABLE_DIR/enrichment $GDRIVE_ROOT/results/enrichment --include "*.csv"
-rclone check $TABLE_DIR/enrichment $GDRIVE_ROOT/results/enrichment --one-way --include "*.csv"
-rclone copy  $FIG_DIR/enrichment $GDRIVE_ROOT/plots/enrichment --include "*.png"
-rclone check $FIG_DIR/enrichment $GDRIVE_ROOT/plots/enrichment --one-way --include "*.png"
-echo "表 → $GDRIVE_ROOT/results/enrichment；图 → $GDRIVE_ROOT/plots/enrichment"
+rclone copy  $TABLE_DIR/enrichment $GDRIVE_ROOT/results/enrichment$GD_SUFFIX --include "*.csv"
+rclone check $TABLE_DIR/enrichment $GDRIVE_ROOT/results/enrichment$GD_SUFFIX --one-way --include "*.csv"
+rclone copy  $FIG_DIR/enrichment $GDRIVE_ROOT/plots/enrichment$GD_SUFFIX --include "*.png"
+rclone check $FIG_DIR/enrichment $GDRIVE_ROOT/plots/enrichment$GD_SUFFIX --one-way --include "*.png"
+echo "表 → $GDRIVE_ROOT/results/enrichment$GD_SUFFIX；图 → $GDRIVE_ROOT/plots/enrichment$GD_SUFFIX"

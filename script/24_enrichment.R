@@ -7,7 +7,7 @@
 # GSEA (every tested cell type): fgseaMultilevel, ranking = sign(logFC) * -log10(PValue) over all tested
 #   genes, minSize GSEA_MIN (15), maxSize GSEA_MAX (500) after restricting the sets to the ranked genes,
 #   eps = 0; BH padj per cell type x collection (fgsea default).
-# ORA (custom hypergeometric): DEGs = FDR < FDR_DEG (0.05), clean; run for all / up / down separately,
+# ORA (custom hypergeometric): DEGs = step-21 is_DEG (FDR < 0.05; step 21b: FDR < 0.1 and |logFC| >= 0.25), clean; run for all / up / down separately,
 #   each only if it has >= ORA_MIN_DEG (15) genes. Universe = genes tested for that cell type (clean).
 #   Sets restricted to the universe, size ORA_MIN (10) - ORA_MAX (500). P = phyper(k - 1, K, N - K, n,
 #   lower.tail = FALSE); BH per cell type x direction x collection; significant = FDR <= ORA_FDR (0.05).
@@ -16,7 +16,7 @@
 #   <TABLE_DIR>/enrichment: gsea_sig.csv (padj < GSEA_FDR 0.05), ora_sig.csv, enrichment_summary.csv
 #   <FIG_DIR>/enrichment: gsea_<ct>.png (top NES per collection), ora_<ct>.png (top sets per direction)
 # Env: DE21_DIR, GMT_DIR, ENR_DIR, TABLE_DIR, FIG_DIR, STATE_JSON, GSEA_MIN, GSEA_MAX, GSEA_FDR, ORA_MIN,
-#      ORA_MAX, ORA_MIN_DEG, ORA_FDR, FDR_DEG, TOP_PLOT (10), COLLECTIONS, CELL_TYPES (subset; default all)
+#      ORA_MAX, ORA_MIN_DEG, ORA_FDR, TOP_PLOT (10), COLLECTIONS, CELL_TYPES (subset; default all)
 suppressPackageStartupMessages({ library(data.table); library(fgsea); library(ggplot2); library(BiocParallel); library(jsonlite) })
 scratch    <- Sys.getenv("SCRATCH", "/u/scratch/y/yuqi")
 de21_dir   <- Sys.getenv("DE21_DIR", file.path(scratch, "FSU_seq/work_dir/de_celltype"))
@@ -29,7 +29,7 @@ gsea_min <- as.integer(Sys.getenv("GSEA_MIN", "15")); gsea_max <- as.integer(Sys
 gsea_fdr <- as.numeric(Sys.getenv("GSEA_FDR", "0.05"))
 ora_min  <- as.integer(Sys.getenv("ORA_MIN", "10"));  ora_max  <- as.integer(Sys.getenv("ORA_MAX", "500"))
 ora_mdeg <- as.integer(Sys.getenv("ORA_MIN_DEG", "15")); ora_fdr <- as.numeric(Sys.getenv("ORA_FDR", "0.05"))
-fdr_deg  <- as.numeric(Sys.getenv("FDR_DEG", "0.05")); top_plot <- as.integer(Sys.getenv("TOP_PLOT", "10"))
+top_plot <- as.integer(Sys.getenv("TOP_PLOT", "10"))
 ncpu <- as.integer(Sys.getenv("SLURM_CPUS_PER_TASK", "1"))
 for (d in c(enr_dir, table_dir, fig_dir)) dir.create(d, showWarnings = FALSE, recursive = TRUE)
 COLLS <- strsplit(Sys.getenv("COLLECTIONS", "HALLMARK,KEGG,REACTOME,WIKIPATHWAYS,GOBP"), ",")[[1]]
@@ -75,7 +75,7 @@ for (ct in cts) {
       gsea_res[[paste(ct, cl)]] <- cbind(cell_type = ct, collection = cl, r)
     }
   }
-  degs <- d[FDR < fdr_deg]
+  degs <- d[is_DEG == TRUE]   # DEG definition of the input DE run
   sets_dir <- list(all = degs$gene, up = degs[logFC > 0, gene], down = degs[logFC < 0, gene])
   for (dr in names(sets_dir)) {
     if (length(sets_dir[[dr]]) < ora_mdeg) next
