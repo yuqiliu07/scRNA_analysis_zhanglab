@@ -1,6 +1,7 @@
 # FSU_seq scripts（10x snRNA-seq，小鼠，样本 A–H）
 
-在 hoffman2 上运行。路径都以 `$SCRATCH/FSU_seq` 为根目录，sbatch 一律由用户自己提交。
+在 hoffman2 上运行。关键参数、参数更改与理由汇总见 [`../docs/analysis_parameters.md`](../docs/analysis_parameters.md)。
+路径都以 `$SCRATCH/FSU_seq` 为根目录，sbatch 一律由用户自己提交。
 从步骤 02 起，下游使用 Novogene 提供的 mm10 h5（Cell Ranger 8.0.1，`refdata-gex-mm10-2020-A`），
 放在 `02_cellranger/shared_h5/<s>/outs/`。
 
