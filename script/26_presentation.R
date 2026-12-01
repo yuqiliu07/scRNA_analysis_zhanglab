@@ -11,6 +11,7 @@
 #                subclustered), UMAP recomputed on the step-19 compartment Harmony embedding, coloured by refined
 #                subcluster (state); label-override nuclei (Epicardial / Lymphocyte) shown as their own group.
 #                Coordinates: <COORD_DIR> (work_dir/presentation) umap_final_{global,subcluster}.csv.gz
+#   MODE=subplot: redraw umap_by_subcluster.png from the saved coordinates (no rds; login node).
 #   MODE=all   : table + umap + subumap (default).
 # Output: <OUT_DIR> ($SCRATCH/FSU_seq/results/presentation)
 # Env: MODE, FINAL_RDS, SUB_DIR ($SCRATCH/FSU_seq/work_dir/subcluster), COORD_DIR, UMAP_EXCLUDE_FLAGS (low_quality), ANNOT_CSV, DE_NAME (de_celltype_fdr0.1_lfc0.25), DE21_DIR, DE_TABLE_DIR, OUT_DIR, DE_EXCLUDE_FLAGS (low_quality), TOP_GENES (5)
@@ -106,13 +107,44 @@ if (mode %in% c("umap", "all")) {
     labs(title = paste0(ttl, ", by sample"), subtitle = subt)
   ggsave(file.path(out_dir, "umap_by_sample.png"), base(p2), width = 11, height = 8, dpi = 200, bg = "white")
 }
-if (mode %in% c("subumap", "all")) {
-  suppressPackageStartupMessages({ library(Seurat); library(patchwork) })
-  sub_dir <- Sys.getenv("SUB_DIR", file.path(scratch, "FSU_seq/work_dir/subcluster"))
-  fn <- final_nuclei()
+sub_label <- function(fn) {
   fn[, grp := fifelse(label_override, paste0(cell_type, " (label override)"), subcluster)]
   fn[, lab := fifelse(label_override, grp, paste0(subcluster, ": ", state))]
-  plots <- list(); crd <- list()
+  fn
+}
+plot_sub <- function(cr, fn) {
+  suppressPackageStartupMessages(library(patchwork))
+  plots <- list()
+  for (cp in unique(cr$compartment)) {
+    x <- merge(cr[compartment == cp, .(cell, UMAP_1, UMAP_2)], fn[compartment == cp], by = "cell")
+    lv <- unique(x[, .(grp, lab, n = suppressWarnings(as.integer(sub(".*_", "", grp))))][order(is.na(n), n, grp)])
+    x[, grp := factor(grp, levels = lv$grp)]
+    cen <- x[, .(UMAP_1 = median(UMAP_1), UMAP_2 = median(UMAP_2)), by = grp]
+    cen[, txt := sub("^[^_]+_", "", sub(" \\(label override\\)", "*", grp))]
+    set.seed(1); x <- x[sample(.N)]
+    pt <- min(1.2, max(0.12, 4000 / nrow(x)))          # larger points for smaller compartments
+    pal <- grDevices::hcl.colors(nrow(lv), "Dark 3")
+    plots[[cp]] <- ggplot(x, aes(UMAP_1, UMAP_2, colour = grp)) + geom_point(size = pt, alpha = 0.7, stroke = 0) +
+      ggrepel::geom_text_repel(data = cen, aes(label = txt), colour = "black", size = 3.2, fontface = "bold", seed = 1,
+                               min.segment.length = 0.2, segment.size = 0.2, box.padding = 0.3) +
+      scale_colour_manual(values = pal, labels = setNames(lv$lab, lv$grp), name = NULL) +
+      guides(colour = guide_legend(override.aes = list(size = 2.5, alpha = 1), ncol = 1)) +
+      labs(title = sprintf("%s (n = %s)", cp, format(nrow(x), big.mark = ","))) +
+      theme_void(base_size = 10) + theme(aspect.ratio = 1, plot.title = element_text(face = "bold"), legend.key.size = unit(0.35, "cm"))
+  }
+  p <- wrap_plots(plots, ncol = 3) + plot_annotation(
+    title = sprintf("Final annotated nuclei by subcluster (n = %s)", format(nrow(cr), big.mark = ",")),
+    subtitle = sprintf(paste("UMAP recomputed per compartment on the refined nuclei (compartment Harmony PCs 1-%d, k = %d); label = subcluster number;",
+                             "* = Epicardial / Lymphocyte nuclei kept by label override; suspected doublets removed; excluded flags: %s; Schwann not subclustered"),
+                       n_pcs, n_nb, excl_txt),
+    theme = theme(plot.title = element_text(face = "bold", size = 14)))
+  ggsave(file.path(out_dir, "umap_by_subcluster.png"), p, width = 22, height = 12, dpi = 170, bg = "white")
+}
+if (mode %in% c("subumap", "all")) {
+  suppressPackageStartupMessages(library(Seurat))
+  sub_dir <- Sys.getenv("SUB_DIR", file.path(scratch, "FSU_seq/work_dir/subcluster"))
+  fn <- sub_label(final_nuclei())
+  crd <- list()
   for (cp in c("CM", "EC", "Fib", "Mural", "Immune")) {
     o <- readRDS(file.path(sub_dir, cp, paste0(cp, "_subcluster.rds")))
     o <- subset(o, cells = intersect(colnames(o), fn[compartment == cp, cell]))
@@ -120,28 +152,13 @@ if (mode %in% c("subumap", "all")) {
                  reduction.name = "umap_final", reduction.key = "umapfinal_", verbose = FALSE)
     e <- as.data.table(Embeddings(o, "umap_final")[, 1:2], keep.rownames = "cell"); setnames(e, 2:3, c("UMAP_1", "UMAP_2"))
     rm(o); invisible(gc())
-    x <- merge(e, fn[compartment == cp], by = "cell")
-    crd[[cp]] <- x[, .(compartment = cp, cell, UMAP_1, UMAP_2)]
-    message(sprintf("%s: %d final nuclei re-embedded (%d in the annotation table)", cp, nrow(x), fn[compartment == cp, .N]))
-    lv <- unique(x[, .(grp, lab, n = suppressWarnings(as.integer(sub(".*_", "", grp))))][order(is.na(n), n, grp)])
-    x[, grp := factor(grp, levels = lv$grp)]
-    cen <- x[, .(UMAP_1 = median(UMAP_1), UMAP_2 = median(UMAP_2)), by = grp]
-    cen[, txt := sub("^[^_]+_", "", sub(" \\(label override\\)", "*", grp))]
-    set.seed(1); x <- x[sample(.N)]
-    pal <- grDevices::hcl.colors(nrow(lv), "Dark 3")
-    plots[[cp]] <- base(ggplot(x, aes(UMAP_1, UMAP_2, colour = grp)) + geom_point(size = 0.08, alpha = 0.5, stroke = 0) +
-      geom_text(data = cen, aes(label = txt), colour = "black", size = 3, fontface = "bold") +
-      scale_colour_manual(values = pal, labels = setNames(lv$lab, lv$grp), name = NULL) +
-      guides(colour = guide_legend(override.aes = list(size = 2.5, alpha = 1), ncol = 1)) +
-      labs(title = sprintf("%s (n = %s)", cp, format(nrow(x), big.mark = ","))))
+    crd[[cp]] <- e[, .(compartment = cp, cell, UMAP_1, UMAP_2)]
+    message(sprintf("%s: %d final nuclei re-embedded (%d in the annotation table)", cp, nrow(e), fn[compartment == cp, .N]))
   }
-  fwrite(rbindlist(crd), file.path(coord_dir, "umap_final_subcluster.csv.gz"))
-  p <- wrap_plots(plots, ncol = 3) + plot_annotation(
-    title = sprintf("Final annotated nuclei by subcluster (n = %s)", format(sum(vapply(crd, nrow, 0L)), big.mark = ",")),
-    subtitle = sprintf(paste("UMAP recomputed per compartment on the refined nuclei (compartment Harmony PCs 1-%d, k = %d); label = subcluster number;",
-                             "* = Epicardial / Lymphocyte nuclei kept by label override; suspected doublets removed; excluded flags: %s; Schwann not subclustered"),
-                       n_pcs, n_nb, excl_txt),
-    theme = theme(plot.title = element_text(face = "bold", size = 14)))
-  ggsave(file.path(out_dir, "umap_by_subcluster.png"), p, width = 24, height = 14, dpi = 170, bg = "white")
+  cr <- rbindlist(crd)
+  fwrite(cr, file.path(coord_dir, "umap_final_subcluster.csv.gz"))
+  plot_sub(cr, fn)
 }
+# re-plot from saved coordinates only (no rds; login node is fine)
+if (mode == "subplot") plot_sub(fread(file.path(coord_dir, "umap_final_subcluster.csv.gz")), sub_label(final_nuclei()))
 message("done")
