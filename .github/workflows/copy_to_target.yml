@@ -1,0 +1,87 @@
+
+name: Copy selected folders to target repository
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+
+    env:
+      TARGET_REPO: sxj0808/single_cell_nucleus_analysis
+      TARGET_BRANCH: yuqiliu07-upload-${{ github.run_id }}-${{ github.run_attempt }}
+
+    steps:
+      # 1. Checkout your source repository
+      - name: Checkout source repository
+        uses: actions/checkout@v4
+        with:
+          path: source-repo
+
+      # 2. Checkout the target repository's main branch
+      - name: Checkout target repository
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.TARGET_REPO }}
+          ref: main
+          token: ${{ secrets.TARGET_REPO_TOKEN }}
+          path: target-repo
+
+      # 3. Verify and copy the three selected folders
+      - name: Copy selected folders
+        run: |
+          set -e
+
+          SOURCE="$GITHUB_WORKSPACE/source-repo"
+          TARGET="$GITHUB_WORKSPACE/target-repo"
+
+          FOLDERS=("script" "drive_results" "docs")
+
+          for folder in "${FOLDERS[@]}"; do
+            if [ ! -d "$SOURCE/$folder" ]; then
+              echo "ERROR: Source folder not found: $folder"
+              exit 1
+            fi
+          done
+
+          for folder in "${FOLDERS[@]}"; do
+            cp -a "$SOURCE/$folder" "$TARGET/"
+            echo "Copied: $folder"
+          done
+
+      # 4. Create a new branch and commit changes
+      - name: Create branch and commit
+        run: |
+          set -e
+          cd target-repo
+
+          git config user.name "github-actions[bot]"
+          git config user.email \
+            "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git switch -c "$TARGET_BRANCH"
+
+          git add -- script drive_results docs
+
+          if git diff --cached --quiet; then
+            echo "No changes to upload."
+            exit 0
+          fi
+
+          git commit -m "Add script, drive_results and docs folders"
+
+      # 5. Push the new branch to target repository
+      - name: Push new branch
+        run: |
+          set -e
+          cd target-repo
+
+          git push -u origin "$TARGET_BRANCH"
+
+          echo "Successfully pushed to:"
+          echo "$TARGET_REPO"
+          echo "Branch: $TARGET_BRANCH"
