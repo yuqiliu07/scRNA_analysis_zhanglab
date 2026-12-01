@@ -1,0 +1,2 @@
+sample,lower_plateau_q75,niters,fdr_threshold,n_tested,emptydrops_cells,cellranger_cells,both,emptydrops_only,cellranger_only,cellranger_only_below_lower,limited_not_significant,ed_cells_median_umi,ed_only_median_umi
+F,263,10000,0.001,99159,38720,35974,34583,4137,1391,0,0,1046,418

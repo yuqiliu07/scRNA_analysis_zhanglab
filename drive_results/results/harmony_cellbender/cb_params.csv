@@ -1,0 +1,2 @@
+counts,nuclei,min_genes,min_cells,n_hvg_per_sample,n_pcs_computed,n_pcs_used,max_iter_harmony,n_neighbors,resolution,leiden_n_iterations,min_cluster_size,seed,seurat_version,harmony_version,n_nuclei,n_genes,n_hvg_union,n_hvg_shared_with_raw,n_clusters_leiden,modularity,n_clusters_clean,n_nuclei_in_step11,ari_vs_step11_clusters,ari_vs_step11_celltypes
+CellBender remove-background 0.3.2 (FPR 0.01),pass_qc_singlet & CellBender cell & nGene >= MIN_GENES,100,10,3000,50,30,20,20,1,2,10,42,6.0.0,2.0.5,219185,23398,6741,6145,37,0.8983,35,219185,0.5373,0.4321

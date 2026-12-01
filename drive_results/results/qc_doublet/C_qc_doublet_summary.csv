@@ -1,0 +1,2 @@
+sample,n_nuclei,umi_lower_5mad,umi_upper_5mad,gene_lower_5mad,gene_upper_5mad,gene_min,mt_upper_3mad,mt_max,n_fail_low_umi,n_fail_high_umi,n_fail_low_gene,n_fail_high_gene,n_fail_gene_lt200,n_fail_mt_3mad,n_fail_mt_gt5,n_pass_qc,pct_fail_qc,dbr_per1k,dbr_max,dbr_used,dbr_capped,n_doublet,pct_doublet,n_doublet_in_pass,n_pass_qc_singlet,pct_pass_qc_singlet
+C,32610,56.5,38015,38,16691.5,200,2.26,5,0,0,0,0,4,3253,765,29354,9.98,0.004,0.15,0.1304,FALSE,2940,9.02,2651,26703,81.89

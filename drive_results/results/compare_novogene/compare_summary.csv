@@ -1,0 +1,2 @@
+n_cells_ours,n_cells_novogene,n_shared,n_clusters_ours,n_clusters_novogene,ARI_shared_cells,k_nn_mixing,mixing_ratio_novogene,mixing_ratio_ours_before,mixing_ratio_ours_harmony
+260182,234246,175310,42,26,0.5693,30,1.377,1.937,1.095

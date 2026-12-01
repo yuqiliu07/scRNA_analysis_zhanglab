@@ -1,0 +1,2 @@
+n_genes_raw,n_genes_filtered,n_nuclei,min_cells,n_hvg_per_sample,n_hvg_union,layers
+32285,23841,260182,10,3000,6677,counts.A;counts.B;counts.C;counts.D;counts.E;counts.F;counts.G;counts.H;data.A;data.B;data.C;data.D;data.E;data.F;data.G;data.H

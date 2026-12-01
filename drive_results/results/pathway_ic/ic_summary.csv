@@ -1,0 +1,5 @@
+cell_type,DEG_confirmed,new_by_ic,DEG_partial,DEG_shared,shared,nominal,not_changed,n_clean,n_DEG,n_ic_candidates,n_new_by_ic_up,n_new_by_ic_down,references
+Cardiomyocyte,104,101,87,59,396,2125,9681,12553,256,205,63,38,Fibroblast+Endothelial
+Endocardial,15,107,11,20,283,576,6703,7715,46,122,34,73,Fibroblast+Endothelial
+Endothelial,2,137,0,1,280,425,7959,8804,3,139,65,72,Fibroblast+Cardiomyocyte
+Fibroblast,0,150,0,1,359,684,8618,9812,1,150,68,82,Endothelial+Cardiomyocyte

@@ -1,0 +1,36 @@
+cluster,n_nuclei,median_nGene_cb,median_nUMI_cb,median_frac_removed,median_pct_mt,mean_doublet_score,n_samples_ge1pct,top_sample,top_sample_frac,main_old_cluster,main_old_cluster_frac,main_old_celltype,main_old_celltype_frac,panel_1,panel_1_score,panel_2,panel_2_score,panel_ratio
+0,23800,1460,3127.5,0.082,0.393,0.0183,8,H,0.174,6,0.524,CM,0.955,Cardiomyocyte,2.992,Fibroblast,0.328,9.12
+1,23774,379,511,0.473,0.639,0.0081,8,F,0.152,1,0.714,Fibroblast,0.986,Fibroblast,1.827,Neural_Schwann,0.338,5.41
+2,20955,948,1751,0.148,0.472,0.0129,8,B,0.199,0,0.952,CM,0.967,Cardiomyocyte,2.974,Fibroblast,0.304,9.78
+3,19433,241,351,0.604,0.718,0.0077,8,E,0.166,3,0.647,Endothelial,0.966,Endothelial,1.472,Cardiomyocyte,0.136,10.82
+4,18922,618,1061,0.262,0.644,0.0245,8,B,0.214,0,0.57,CM,0.927,Cardiomyocyte,2.969,Fibroblast,0.265,11.2
+5,13705,367,497,0.489,0.691,0.0084,8,E,0.186,7,0.666,Endothelial,0.973,Endothelial,1.56,Endocardial,0.242,6.45
+6,8642,1122,1873,0.122,0.519,0.0367,8,B,0.257,10,0.912,CM+X (doublet?),0.976,Cardiomyocyte,2.699,Endothelial,0.694,3.89
+7,8501,1386,2277,0.098,0.496,0.0469,8,B,0.196,14,0.491,CM+X (doublet?),0.965,Cardiomyocyte,2.532,Fibroblast,0.722,3.51
+8,8298,694,956,0.273,0.549,0.0174,8,C,0.161,1,0.684,Fibroblast,0.965,Fibroblast,1.821,Neural_Schwann,0.335,5.44
+9,7789,265,405,0.573,0.659,0.0092,8,G,0.14,8,0.961,Pericyte,0.977,Pericyte,1.763,Fibroblast,0.662,2.66
+10,7758,646,894,0.284,0.717,0.019,8,C,0.174,12,0.967,Endocardial,0.983,Endocardial,1.863,Endothelial,1.203,1.55
+11,7345,319,432,0.529,0.682,0.0089,8,C,0.197,9,0.923,Macrophage,0.991,Macrophage,1.46,B,0.264,5.53
+12,6631,731,959,0.258,0.575,0.0278,8,E,0.166,13,0.925,Fibroblast,0.956,Fibroblast,1.3,Endothelial,0.878,1.48
+13,6418,1230,2084,0.111,0.476,0.0358,8,B,0.204,11,0.954,CM+X (doublet?),0.981,Cardiomyocyte,2.662,Fibroblast,1.106,2.41
+14,4736,193,355,0.6,0.838,0.0276,8,B,0.207,4,0.751,CM,0.752,Cardiomyocyte,2.652,Fibroblast,0.162,16.37
+15,3848,809,1057.5,0.234,0.542,0.0244,8,F,0.175,15,0.897,Macrophage,0.91,Fibroblast,1.082,Macrophage,0.804,1.35
+16,3568,375,505,0.472,0.758,0.0121,8,F,0.17,20,0.754,Endothelial,0.978,Endothelial,1.398,Endocardial,0.174,8.03
+17,3551,616,806,0.306,0.634,0.023,8,F,0.172,16,0.988,Lymphatic EC,0.988,Lymphatic_EC,1.493,Endothelial,0.816,1.83
+18,3139,600,757,0.339,0.619,0.0178,8,E,0.186,17,0.885,Macrophage,0.958,Endothelial,0.982,Macrophage,0.934,1.05
+19,2660,1201,2019,0.114,0.477,0.0391,8,B,0.242,18,0.959,CM+X (doublet?),0.993,Cardiomyocyte,2.665,Pericyte,0.892,2.99
+20,2538,1054,1505,0.166,0.549,0.0278,8,F,0.18,22,0.936,Endocardial,0.96,Endocardial,1.464,Fibroblast,1.07,1.37
+21,2276,595,773,0.332,0.618,0.0254,8,B,0.211,21,0.918,Pericyte,0.936,Pericyte,1.178,Endothelial,0.931,1.27
+22,1830,726.5,971,0.267,0.553,0.0184,8,B,0.151,24,0.911,Fibroblast,0.94,Fibroblast,1.449,Pericyte,1.095,1.32
+23,1549,1446,2541,0.087,0.506,0.0424,8,B,0.206,19,0.981,CM+X (doublet?),0.993,Cardiomyocyte,2.689,Endocardial,1.127,2.39
+24,1482,619,845.5,0.293,0.568,0.0261,8,D,0.193,25,0.977,SMC,0.977,SMC,1.395,Cardiomyocyte,0.643,2.17
+25,1113,761,1020,0.248,0.556,0.0183,8,E,0.166,27,0.964,Macrophage,0.978,Endothelial,0.745,Macrophage,0.509,1.46
+26,1013,271,451,0.585,1.479,0.0355,8,C,0.322,3,0.314,Endothelial,0.754,Endothelial,1.262,Cardiomyocyte,0.764,1.65
+27,886,1013.5,1788.5,0.136,0.424,0.0523,8,G,0.218,26,0.858,"Other (26, 32)",0.858,Cardiomyocyte,2.594,Fibroblast,0.402,6.45
+28,781,556,756,0.346,0.632,0.0224,8,E,0.198,29,0.977,Schwann,0.977,Neural_Schwann,1.195,Fibroblast,0.888,1.35
+29,653,289,409,0.582,0.685,0.011,8,H,0.202,28,0.979,T/NK + B,0.979,B,0.727,Endothelial,0.477,1.52
+30,525,573,793,0.347,1.899,0.0476,6,D,0.594,1,0.535,Fibroblast,0.891,Fibroblast,1.55,Cardiomyocyte,0.886,1.75
+31,460,1430.5,2426.5,0.089,0.48,0.0417,8,B,0.185,30,0.957,CM+X (doublet?),0.98,Cardiomyocyte,2.63,Lymphatic_EC,1.039,2.53
+32,288,1454.5,2732,0.088,0.496,0.0415,8,D,0.222,31,0.979,CM+X (doublet?),0.983,Cardiomyocyte,2.678,SMC,0.918,2.92
+33,208,1408.5,2487.5,0.09,0.467,0.0497,8,D,0.188,34,0.957,CM+X (doublet?),0.995,Cardiomyocyte,2.692,Fibroblast,0.721,3.73
+34,110,899,1323.5,0.201,0.734,0.0316,5,C,0.464,35,0.991,Epicardial,0.991,Endocardial,0.794,Epicardial,0.701,1.13

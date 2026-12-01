@@ -1,0 +1,11 @@
+subcluster,n_nuclei,median_nUMI,median_nGene,frac_rescued_cluster,cell_types,A,B,C,D,E,F,G,H,pct_WT_mean,pct_I4M_mean,top5_markers
+0,8819,573,427,0,Fibroblast:8819,868,853,1264,692,1193,1453,1103,1393,25.02,29.45,"Nkain2, Rbfox1, Phactr4, Rgs7, Crebrf"
+1,6802,249,170,0,Fibroblast:6802,704,1083,648,944,683,881,1220,639,23.87,19.93,"Kcnip1, Lars2, Camk1d, Cmss1, Gm42418"
+2,6047,1011,714,0,Fibroblast:6047,459,216,1227,466,1229,1025,404,1021,14.93,20.73,"1810013L24Rik, Kif16b, Tfdp2, Ube2b, Snap23"
+3,3039,1320,901,0,Fibroblast:3039,244,81,614,484,557,416,225,418,8.95,9.14,"Strbp, Mical3, Hmcn1, Piezo2, Plxna4"
+4,2646,362,271,0,Fibroblast:2646,303,479,236,447,239,372,381,189,10.41,6.81,"Adgrd1, Ahnak2, Pi16, Gfpt2, Gm34567"
+5,2641,918,669,0,Fibroblast:2641,302,194,474,349,403,402,241,276,8.74,7.49,"Cmah, Limch1, Dpp4, Sema3c, A230001M10Rik"
+6,1148,664.5,494.5,0,Fibroblast:1148,95,117,82,276,167,137,154,120,3.9,3.33,"Etl4, Ldb2, Pitpnc1, Myo10, Cdh13"
+7,703,506,380,0,Fibroblast:703,54,64,66,152,84,60,135,88,2.27,2.16,"Abcc9, Rerg, Ano1, Trpc3, Mdga2"
+8,277,957,706,0,Fibroblast:277,18,1,83,108,6,1,20,40,1.28,0.4,"Erbb4, Pdzrn4, Sez6l, Kcnq5, Frmpd4"
+9,193,730,546,0,Fibroblast:193,20,16,29,32,16,18,37,25,0.65,0.57,"Ifit1, Gbp6, Ifit3, Oasl2, Gm4951"

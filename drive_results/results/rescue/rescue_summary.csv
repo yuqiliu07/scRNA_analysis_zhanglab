@@ -1,0 +1,16 @@
+cluster,n_candidate,n_rescued,n_discarded,rescued_cell_type,n_nuclei,n_lymphocyte,n_not_candidate
+6,3461,3063,398,Cardiomyocyte:3062; Endothelial:1,8642,0,5181
+7,1449,983,466,Cardiomyocyte:983,8501,24,7028
+12,2591,1874,717,Fibroblast:1281; Endothelial:590; Lymphatic_EC:2; Endocardial:1,6631,0,4040
+13,2171,1905,266,Cardiomyocyte:1905,6418,0,4247
+15,1115,641,474,Fibroblast:277; Macrophage:275; Pericyte:55; Endothelial:29; Lymphatic_EC:3; Endocardial:1; SMC:1,3848,3,2730
+18,1224,831,393,Macrophage:504; Endothelial:326; Lymphatic_EC:1,3139,1,1914
+19,722,621,101,Cardiomyocyte:621,2660,0,1938
+20,737,322,415,Endocardial:199; Fibroblast:97; Macrophage:20; Pericyte:6,2538,1,1800
+21,889,642,247,Pericyte:390; Endothelial:248; Endocardial:3; Fibroblast:1,2276,0,1387
+22,591,366,225,Fibroblast:202; Pericyte:161; Endothelial:3,1830,0,1239
+23,423,384,39,Cardiomyocyte:384,1549,0,1126
+31,176,144,32,Cardiomyocyte:144,460,0,284
+32,63,48,15,Cardiomyocyte:48,288,0,225
+33,96,59,37,Cardiomyocyte:59,208,0,112
+total,15708,11883,3825,Cardiomyocyte:7206; Fibroblast:1858; Endothelial:1197; Macrophage:799; Pericyte:612; Endocardial:204; Lymphatic_EC:6; SMC:1,48988,29,33251

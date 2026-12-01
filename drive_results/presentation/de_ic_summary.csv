@@ -1,0 +1,13 @@
+cell_type,status,n_nuclei,n_genes_tested,fdr_cut,lfc_cut,n_DEG,n_up,n_down,n_technical,n_ambient,n_shared,n_clean,attr_broad,attr_subcluster_specific,attr_unresolved,n_robust,ic23_confirmed,ic23_partial,ic23_shared,ic25_DEG_confirmed,ic25_DEG_partial,ic25_DEG_shared,ic25_new_by_ic
+Cardiomyocyte,tested,55854,12689,0.1,0.25,1155,559,596,15,12,8,1128,931,12,212,1061,350,500,211,390,510,218,53
+Fibroblast,tested,23385,9946,0.1,0.25,2,0,2,1,0,2,1,2,0,0,,,,,0,0,1,150
+Endothelial,tested,36607,8951,0.1,0.25,4,0,4,1,0,2,3,2,0,2,,,,,2,0,1,137
+Endocardial,tested,7518,7857,0.1,0.25,91,47,44,9,1,9,81,13,17,61,74,24,23,27,25,24,32,99
+Lymphatic_EC,tested,2855,4719,0.1,0.25,12,1,11,3,0,6,9,0,1,11,,,,,,,,
+Pericyte,tested,5532,4625,0.1,0.25,3,0,3,1,0,3,2,3,0,0,,,,,,,,
+SMC,tested,1443,3269,0.1,0.25,1,0,1,1,0,1,0,1,0,0,,,,,,,,
+Macrophage,tested,4407,4171,0.1,0.25,8,0,8,2,1,5,5,5,0,3,,,,,,,,
+Lymphocyte,tested,694,1101,0.1,0.25,4,2,2,1,1,2,2,0,0,4,,,,,,,,
+Dendritic,tested,141,106,0.1,0.25,7,0,7,3,1,6,3,0,1,6,,,,,,,,
+Schwann,tested,780,1729,0.1,0.25,22,5,17,9,1,7,12,0,0,22,,,,,,,,
+Epicardial,skipped: < 3 mice per genotype with >= 10 nuclei,110,,0.1,0.25,,,,,,,,,,,,,,,,,,

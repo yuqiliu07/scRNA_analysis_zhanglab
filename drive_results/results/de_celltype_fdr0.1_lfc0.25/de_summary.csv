@@ -1,0 +1,13 @@
+cell_type,n_nuclei,samples_used,n_WT,n_I4M,status,design,n_genes_tested,BCV,n_DEG,n_up,n_down,n_DEG_lfc,n_technical,n_ambient,n_shared,n_clean,n_clean_up,n_clean_down,n_clean_not_shared,top_clean_up,top_clean_down,fdr_cut,lfc_cut,exclude_flags
+Cardiomyocyte,55854,ABCDEFGH,4,4,tested,~ sex + genotype,12689,0.187,1155,559,596,1155,15,12,8,1128,545,583,1123,"Spry4, Gm17473, Abcb4, Lhfp, Plpp3, Plin2, Lonrf1, Igf1, Abat, Frem2","Appl2, Dmxl2, Kif6, Cbfa2t3, Plec, Zfp469, Hspa5, Aldoa, Pak7, Gm11867",0.1,0.25,low_quality
+Fibroblast,23385,ABCDEFGH,4,4,tested,~ sex + genotype,9946,0.319,2,0,2,2,1,0,2,1,0,1,0,"",Gphn,0.1,0.25,low_quality
+Endothelial,36607,ABCDEFGH,4,4,tested,~ sex + genotype,8951,0.357,4,0,4,4,1,0,2,3,0,3,2,"","Akt1s1, Il31ra, Gphn",0.1,0.25,low_quality
+Endocardial,7518,ABCDEFGH,4,4,tested,~ sex + genotype,7857,0.248,91,47,44,91,9,1,9,81,47,34,75,"Bicc1, Nrp1, Epha7, Nrg1, Ptprd, Pam, Slc16a7, Bmp6, Pdgfc, Tm4sf1","Tns2, Gphn, Mb, Kmt2d, Plec, Sema5a, Arhgap42, Ldb2, Cdk8, Gm19951",0.1,0.25,low_quality
+Lymphatic_EC,2855,ABCDEFGH,4,4,tested,~ sex + genotype,4719,0.166,12,1,11,12,3,0,6,9,1,8,5,Mpp1,"Cdk8, Gm26917, Pde3a, Nrxn3, Ahnak, Stab1, Spns2, Hsp90b1",0.1,0.25,low_quality
+Pericyte,5532,ABCDEFGH,4,4,tested,~ sex + genotype,4625,0.376,3,0,3,3,1,0,3,2,0,2,0,"","Gphn, Cdk8",0.1,0.25,low_quality
+SMC,1443,ABCDEFGH,4,4,tested,~ sex + genotype,3269,0.248,1,0,1,1,1,0,1,0,0,0,0,"","",0.1,0.25,low_quality
+Macrophage,4407,ABCDEFGH,4,4,tested,~ sex + genotype,4171,0.307,8,0,8,8,2,1,5,5,0,5,3,"","Hspa8, Nfix, Ahnak, Hsp90b1, Ubr4",0.1,0.25,low_quality
+Lymphocyte,694,ABCDEFGH,4,4,tested,~ sex + genotype,1101,0.203,4,2,2,4,1,1,2,2,1,1,1,Bank1,Ahnak,0.1,0.25,low_quality
+Dendritic,141,ACDEFGH,3,4,tested,~ sex + genotype,106,0.222,7,0,7,7,3,1,6,3,0,3,0,"","Ahnak, Gm26917, Gphn",0.1,0.25,low_quality
+Schwann,780,ABCDEFGH,4,4,tested,~ sex + genotype,1729,0.193,22,5,17,22,9,1,7,12,4,8,8,"Bmp6, Kcnt2, Ghr, Car10","Gm19951, Sat1, Syne2, Col5a3, Son, Cdk8, Gphn, Zc3h7a",0.1,0.25,low_quality
+Epicardial,110,ACD,3,0,skipped: < 3 mice per genotype with >= 10 nuclei,,,,,,,,,,,,,,,,,0.1,0.25,low_quality

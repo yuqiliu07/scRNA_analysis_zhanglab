@@ -1,0 +1,5 @@
+target,reference,specific,specific_nominal,ref_not_expressed,shared_with_ref,inconclusive,overall_confirmed,overall_partial,overall_shared,n_DEG,n_robust
+Cardiomyocyte,Endothelial,6,96,399,109,451,350,500,211,1155,1061
+Cardiomyocyte,Fibroblast,1,115,341,139,465,350,500,211,1155,1061
+Endocardial,Endothelial,12,11,17,15,19,24,23,27,91,74
+Endocardial,Fibroblast,5,14,16,20,19,24,23,27,91,74

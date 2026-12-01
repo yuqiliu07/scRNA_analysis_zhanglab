@@ -1,0 +1,28 @@
+embedding,sample,n_cells,same_frac_mean,ratio_mean,ratio_median
+Novogene UMAP (no integration),A,25399,0.1446,1.334,1.23
+Novogene UMAP (no integration),B,34492,0.1867,1.268,1.132
+Novogene UMAP (no integration),C,26975,0.1396,1.213,1.158
+Novogene UMAP (no integration),D,30795,0.2197,1.671,1.268
+Novogene UMAP (no integration),E,28151,0.1447,1.204,1.109
+Novogene UMAP (no integration),F,27447,0.1603,1.368,1.138
+Novogene UMAP (no integration),G,33669,0.1967,1.368,1.16
+Novogene UMAP (no integration),H,27318,0.1849,1.585,1.143
+Ours before integration (PCA),A,25781,0.1503,1.517,1.346
+Ours before integration (PCA),B,44547,0.3397,1.984,1.557
+Ours before integration (PCA),C,26703,0.1811,1.765,1.299
+Ours before integration (PCA),D,31173,0.2944,2.457,1.947
+Ours before integration (PCA),E,31834,0.2206,1.803,1.635
+Ours before integration (PCA),F,33095,0.1836,1.443,1.31
+Ours before integration (PCA),G,35628,0.2929,2.139,1.461
+Ours before integration (PCA),H,31421,0.2742,2.271,1.932
+Ours after Harmony,A,25781,0.1044,1.053,1.009
+Ours after Harmony,B,44547,0.1877,1.096,0.973
+Ours after Harmony,C,26703,0.1186,1.156,0.974
+Ours after Harmony,D,31173,0.1357,1.133,1.113
+Ours after Harmony,E,31834,0.1343,1.098,1.09
+Ours after Harmony,F,33095,0.1352,1.063,1.048
+Ours after Harmony,G,35628,0.1467,1.072,0.974
+Ours after Harmony,H,31421,0.1327,1.099,1.104
+Novogene UMAP (no integration),all,234246,0.1741,1.377,1.158
+Ours before integration (PCA),all,260182,0.2505,1.937,1.557
+Ours after Harmony,all,260182,0.1407,1.095,1.048

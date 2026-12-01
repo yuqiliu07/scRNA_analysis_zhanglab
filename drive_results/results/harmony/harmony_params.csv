@@ -1,0 +1,2 @@
+harmony_version,igraph_version,seurat_version,features,n_pcs_computed,n_pcs_used,harmony_group_by,max_iter_harmony,n_neighbors,snn_graph,leiden,resolution,leiden_n_iterations,seed,n_clusters,modularity
+2.0.5,2.3.4,6.0.0,per-sample HVG union,50,30,orig.ident (sample),20,20,Seurat FindNeighbors SNN (prune 1/15),"igraph::cluster_leiden, objective = modularity",1,2,42,42,0.9039

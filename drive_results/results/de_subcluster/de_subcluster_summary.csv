@@ -1,0 +1,35 @@
+subcluster,compartment,state,main_cell_type,n_nuclei,samples_used,n_WT,n_I4M,BCV,n_genes_tested,n_DEG,n_up,n_down,n_clean,n_specific,n_specific_clean,n_shared_compartment,n_not_specific,top_specific,top_other,status
+CM_0,CM,vCM_main,Cardiomyocyte,19655,ABCDEFGH,4,4,0.17,10480,140,73,67,135,1,1,89,50,Ppp1r15b-,"Pdia6-, Gm17473+, Plpp3+, Abcb4+, Pot1b-, Dmxl2-, Appl2-, Kif6-",tested
+CM_1,CM,vCM_high_depth,Cardiomyocyte,15470,ABCDEFGH,4,4,0.142,11491,233,113,120,227,0,0,113,120,"","Cdk14-, Kif6-, Uqcr11-, Appl2-, Lonrf1+, Meis2+, Lhfp+, Igf1+",tested
+CM_2,CM,vCM_low_depth,Cardiomyocyte,14784,ABCDEFGH,4,4,0.232,8074,33,16,17,33,7,7,25,1,"Tmf1-, Bbs9-, Purb-, Akr1a1-, Als2-, Alms1-, Atrnl1-","Lhfp+, Abcb4+, Slc15a2-, Plcl2+, Appl2-, Rora+, Hspa5-, Vps35-",tested
+CM_4,CM,CM_lncRNA,Cardiomyocyte,4940,ABCDEFGH,4,4,0.128,8413,161,86,75,155,0,0,96,65,"","Appl2-, Hspa8-, Angpt1+, Flnc-, Smarca2+, Plec-, Calr-, Il31ra-",tested
+CM_10,CM,vCM_conduction,Cardiomyocyte,957,ABCDEFGH,4,4,0.166,3581,27,3,24,23,3,1,12,12,Stk39-,"Syne2-, Rp1-, Eef2-, Actb-, Sox5-, Nrp1+, Dync2h1-, Hsp90ab1-",tested
+CM_13,CM,CM_interferon,Cardiomyocyte,48,A,1,0,,,,,,,,,,,,,skipped: < 3 mice per genotype with >= 10 nuclei
+EC_0,EC,capillary_EC_low_UMI,Endothelial,13085,ABCDEFGH,4,4,0.353,3785,17,6,11,12,6,6,10,1,"Nf1-, Nfia+, Peak1+, Dusp1-, Hivep3+, Tbc1d19+","Gphn-, D130009I18Rik-, Ssh2+, Gm15581+, Adamts1-, Ahnak-",tested
+EC_1,EC,capillary_EC_2,Endothelial,7959,ABCDEFGH,4,4,0.304,3257,10,1,9,4,0,0,8,2,"","Ssh2+, Adamts1-, Tln1-, D130009I18Rik-",tested
+EC_2,EC,Endocardial_main,Endocardial,6754,ABCDEFGH,4,4,0.246,7443,46,27,19,40,8,8,9,29,"Pam+, Nrp1+, Ldb2-, Ghr+, March3+, Vav3-, Cadps2+, Lamb1-","Tns2-, Bicc1+, Nrg1+, Epha7+, Slc16a7+, Meis2+, Tm4sf1+, Ptprd+",tested
+EC_3,EC,capillary_EC_high_UMI,Endothelial,6518,ABCDEFGH,4,4,0.21,6222,5,0,5,2,0,0,4,1,"","Gphn-, Trp53i11-",tested
+EC_4,EC,venous_EC,Endothelial,5148,ABCDEFGH,4,4,0.236,4959,6,0,6,2,0,0,4,2,"","Pde3a-, Camk1d-",tested
+EC_5,EC,arterial_EC,Endothelial,3586,ABCDEFGH,4,4,0.271,4061,0,0,0,0,0,0,0,0,"","",tested
+EC_6,EC,Lymphatic_EC,Lymphatic_EC,2797,ABCDEFGH,4,4,0.17,4562,5,0,5,3,0,0,4,1,"","Cdk8-, Gm26917-, Nrxn3-",tested
+EC_8,EC,valve_endocardium,Endocardial,663,ACDEGH,3,3,0.156,1676,8,1,7,4,0,0,6,2,"","Cdk8-, Gm26917-, Fmo2+, Gphn-",tested
+EC_10,EC,proliferating_EC,Endothelial,466,ABCDEFH,4,3,0.203,1612,7,0,7,4,0,0,7,0,"","Gm19951-, Cdk8-, Gphn-, Gm26917-",tested
+EC_13,EC,epicardial_mesothelial,Epicardial,107,ACD,3,0,,,,,,,,,,,,,skipped: < 3 mice per genotype with >= 10 nuclei
+Fib_0,Fib,Fib_Nkain2,Fibroblast,8819,ABCDEFGH,4,4,0.348,6318,1,0,1,0,0,0,1,0,"","",tested
+Fib_2,Fib,Fib_main,Fibroblast,6047,ABCDEFGH,4,4,0.207,7149,1,0,1,0,0,0,1,0,"","",tested
+Fib_3,Fib,Fib_Piezo2,Fibroblast,3039,ABCDEFGH,4,4,0.156,6629,31,7,24,21,0,0,6,25,"","Gm19951-, Abca8a+, Camk1d-, Adam12-, Tmeff2-, Pbx1+, Chst11-, Kcnip1+",tested
+Fib_4,Fib,Fib_Pi16,Fibroblast,2646,ABCDEFGH,4,4,0.262,2179,1,0,1,0,0,0,1,0,"","",tested
+Fib_5,Fib,Fib_Dpp4,Fibroblast,2641,ABCDEFGH,4,4,0.178,4768,6,3,3,5,0,0,4,2,"","Svep1+, Gphn-, Gm19951-, Abca8a+, Ghr+",tested
+Fib_9,Fib,Fib_interferon,Fibroblast,193,ABCDEFGH,4,4,0.233,262,7,1,6,4,0,0,4,3,"","Camk1d-, Gphn-, Abca6+, Gm26917-",tested
+Mural_0,Mural,Pericyte_Col25a1,Pericyte,2882,ABCDEFGH,4,4,0.41,1917,2,0,2,1,0,0,2,0,"",Gphn-,tested
+Mural_2,Mural,Pericyte_2,Pericyte,2120,ABCDEFGH,4,4,0.251,3565,3,0,3,2,0,0,2,1,"","Cdk8-, Gm26917-",tested
+Mural_3,Mural,SMC_1,SMC,1016,ABCDEFGH,4,4,0.294,1850,0,0,0,0,0,0,0,0,"","",tested
+Mural_4,Mural,Peri_SMC_Gfra1,Pericyte,596,ABCDEFGH,4,4,0.199,1152,7,1,6,4,0,0,6,1,"","Gphn-, Camk1d-, Cdk8-, Col8a1+",tested
+Mural_5,Mural,SMC_2,SMC,361,ABCDEFGH,4,4,0.228,1340,9,0,9,3,0,0,5,4,"","Camk1d-, Gphn-, Gm19951-",tested
+Immune_1,Immune,Macrophage_1,Macrophage,1943,ABCDEFGH,4,4,0.209,2986,5,0,5,2,0,0,3,2,"","Nfix-, Hsp90b1-",tested
+Immune_2,Immune,Macrophage_Lyve1,Macrophage,1600,ABCDEFGH,4,4,0.27,1445,2,0,2,1,0,0,2,0,"",Ahnak-,tested
+Immune_3,Immune,Macrophage_3,Macrophage,651,ABCEFGH,3,4,0.209,1440,5,0,5,3,0,0,3,2,"","Man2a1-, Ahnak-, Ccny-",tested
+Immune_7,Immune,Monocyte,Macrophage,223,ABCDEFGH,4,4,0.2,215,5,0,5,2,0,0,4,1,"","Gphn-, Jarid2-",tested
+Immune_8,Immune,T_cell,Lymphocyte,212,ACEFGH,2,4,,,,,,,,,,,,,skipped: < 3 mice per genotype with >= 10 nuclei
+Immune_9,Immune,B_cell,Lymphocyte,189,ACEFGH,2,4,,,,,,,,,,,,,skipped: < 3 mice per genotype with >= 10 nuclei
+Immune_10,Immune,cDC1,Dendritic,141,ACDEFGH,3,4,0.222,106,7,0,7,3,0,0,6,1,"","Ahnak-, Gm26917-, Gphn-",tested

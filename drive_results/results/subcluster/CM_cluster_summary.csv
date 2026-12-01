@@ -1,0 +1,15 @@
+subcluster,n_nuclei,median_nUMI,median_nGene,frac_rescued_cluster,cell_types,A,B,C,D,E,F,G,H,pct_WT_mean,pct_I4M_mean,top5_markers
+0,19655,1938,1020,0,Cardiomyocyte:19655,2296,3206,1560,2189,1995,2414,3238,2757,27.18,28.25,
+1,15470,3419.5,1551,0,Cardiomyocyte:15470,1812,1094,1321,1087,2320,2353,2226,3257,17.31,28.26,"Gls, Peli1, Rap1a, Msn, Rap1b"
+2,14784,1177,679,0,Cardiomyocyte:14784,1705,4146,879,2243,942,1205,2540,1124,23.94,15.29,
+3,5655,758,439,0.001,Cardiomyocyte:5655,755,1735,332,929,354,464,818,268,9.94,5.08,"Lars2, Camk1d, Cmss1, Gphn, Lama5"
+4,4940,2609,1277,0.001,Cardiomyocyte:4940,491,537,461,550,742,706,472,981,6.4,8.21,"Gm20125, Gm47760, Gm12092, 1500009L16Rik, Gnao1"
+5,3101,1831,1107,0.743,Cardiomyocyte:3101,220,675,149,494,277,384,638,264,4.13,4.17,"Svep1, Dclk1, Scara5, Aldh1a1, Hmcn2"
+6,2923,1727,999,0.413,Cardiomyocyte:2923,277,697,149,364,226,330,537,343,3.96,3.82,"Itpkb, Rasgrp3, Mcf2l, AU020206, Flt1"
+7,1683,1754,1063,0.973,Cardiomyocyte:1683,135,470,67,204,120,203,304,180,2.23,2.15,"Tie1, Rasgrf2, Pcdh17, Rassf9, Slc28a2"
+8,975,1633,993,0.673,Cardiomyocyte:975,85,219,46,86,136,174,111,118,1.15,1.53,"Aoah, Rbm47, Ptprc, Fyb, Ikzf1"
+9,958,1757,1044.5,0.692,Cardiomyocyte:958,71,240,40,120,87,108,194,98,1.22,1.3,"Lin7a, Trpc3, Ano1, Mdga2, Rasl12"
+10,957,1777,1002,0.004,Cardiomyocyte:957,189,81,58,153,78,70,186,142,1.47,1.25,"Cpne5, Fgf12, Grip1, Cntn2, Nfasc"
+11,436,2098.5,1234.5,0.885,Cardiomyocyte:436,37,129,24,84,16,51,71,24,0.72,0.42,"Nrg1, Npr3, Smoc1, Bmx, Chrm3"
+12,184,2270.5,1261.5,0.842,Cardiomyocyte:184,8,55,11,27,13,19,26,25,0.26,0.22,"Mmrn1, Tc2n, Ccl21a, Reln, Tll1"
+13,48,2237,1166,0,Cardiomyocyte:48,14,3,5,6,3,6,6,5,0.09,0.05,"Gm4841, Igtp, Ddx60, Gbp10, F830016B08Rik"

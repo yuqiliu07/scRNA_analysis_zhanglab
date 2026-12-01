@@ -1,0 +1,60 @@
+theme,label,requested,pathway,available,note,expected_direction_HF
+Key CM pathways,BCAA degradation,"Valine, leucine and isoleucine degradation",KEGG_VALINE_LEUCINE_AND_ISOLEUCINE_DEGRADATION,TRUE,"",
+Key CM pathways,BCAA catabolism,REACTOME_BRANCHED_CHAIN_AMINO_ACID_CATABOLISM,REACTOME_BRANCHED_CHAIN_AMINO_ACID_CATABOLISM,TRUE,"",
+Key CM pathways,Unfolded protein response,HALLMARK_UNFOLDED_PROTEIN_RESPONSE,HALLMARK_UNFOLDED_PROTEIN_RESPONSE,TRUE,"",
+Key CM pathways,HSF1-dependent transactivation,REACTOME_HSF1_DEPENDENT_TRANSACTIVATION,REACTOME_HSF1_DEPENDENT_TRANSACTIVATION,TRUE,"",
+Key CM pathways,Inflammatory response,HALLMARK_INFLAMMATORY_RESPONSE,HALLMARK_INFLAMMATORY_RESPONSE,TRUE,"",
+Stress / hypertrophy / cardiomyopathy,cardiac muscle hypertrophy (GO:0003300) †,cardiac muscle hypertrophy (GO:0003300),GOBP_MUSCLE_HYPERTROPHY,TRUE,sub: GO:0003300 not in MSigDB 2026.1,1
+Stress / hypertrophy / cardiomyopathy,regulation of cardiac muscle hypertrophy (GO:0010611) †,regulation of cardiac muscle hypertrophy (GO:0010611),GOBP_REGULATION_OF_MUSCLE_HYPERTROPHY,TRUE,sub: GO:0010611 not in MSigDB 2026.1,1
+Stress / hypertrophy / cardiomyopathy,response to muscle stretch (GO:0035994),response to muscle stretch (GO:0035994),GOBP_RESPONSE_TO_MUSCLE_STRETCH,TRUE,"",1
+Stress / hypertrophy / cardiomyopathy,Hypertrophic cardiomyopathy,Hypertrophic cardiomyopathy,KEGG_HYPERTROPHIC_CARDIOMYOPATHY_HCM,TRUE,"",1
+Stress / hypertrophy / cardiomyopathy,Dilated cardiomyopathy,Dilated cardiomyopathy,KEGG_DILATED_CARDIOMYOPATHY,TRUE,"",1
+Stress / hypertrophy / cardiomyopathy,Arrhythmogenic right ventricular cardiomyopathy,Arrhythmogenic right ventricular cardiomyopathy,KEGG_ARRHYTHMOGENIC_RIGHT_VENTRICULAR_CARDIOMYOPATHY_ARVC,TRUE,"",1
+Stress / hypertrophy / cardiomyopathy,Adrenergic signaling in cardiomyocytes,Adrenergic signaling in cardiomyocytes,,FALSE,not in KEGG_LEGACY,1
+Stress / hypertrophy / cardiomyopathy,cGMP-PKG signaling pathway,cGMP-PKG signaling pathway,,FALSE,not in KEGG_LEGACY,1
+Stress / hypertrophy / cardiomyopathy,Apelin signaling pathway,Apelin signaling pathway,,FALSE,not in KEGG_LEGACY,1
+Stress / hypertrophy / cardiomyopathy,WP_HYPERTROPHY_MODEL,WP_HYPERTROPHY_MODEL,WP_HYPERTROPHY_MODEL,TRUE,"",1
+Stress / hypertrophy / cardiomyopathy,WP_MICRORNAS_IN_CARDIOMYOCYTE_HYPERTROPHY,WP_MICRORNAS_IN_CARDIOMYOCYTE_HYPERTROPHY,WP_MICRORNAS_IN_CARDIOMYOCYTE_HYPERTROPHY,TRUE,"",1
+Stress / hypertrophy / cardiomyopathy,WP_REGULATION_OF_CARDIAC_HYPERTROPHY_BY_MIR208,WP_REGULATION_OF_CARDIAC_HYPERTROPHY_BY_MIR208,WP_REGULATION_OF_CARDIAC_HYPERTROPHY_BY_MIR208,TRUE,"",1
+Contraction / sarcomere,sarcomere organization (GO:0045214),sarcomere organization (GO:0045214),GOBP_SARCOMERE_ORGANIZATION,TRUE,"",-1
+Contraction / sarcomere,myofibril assembly (GO:0030239),myofibril assembly (GO:0030239),GOBP_MYOFIBRIL_ASSEMBLY,TRUE,"",-1
+Contraction / sarcomere,cardiac muscle contraction (GO:0060048),cardiac muscle contraction (GO:0060048),GOBP_CARDIAC_MUSCLE_CONTRACTION,TRUE,"",-1
+Contraction / sarcomere,muscle filament sliding (GO:0030049) †,muscle filament sliding (GO:0030049),GOBP_ACTIN_MYOSIN_FILAMENT_SLIDING,TRUE,sub: GO:0030049 not in MSigDB 2026.1,-1
+Contraction / sarcomere,Cardiac muscle contraction,Cardiac muscle contraction,KEGG_CARDIAC_MUSCLE_CONTRACTION,TRUE,"",-1
+Contraction / sarcomere,REACTOME_STRIATED_MUSCLE_CONTRACTION,REACTOME_STRIATED_MUSCLE_CONTRACTION,REACTOME_STRIATED_MUSCLE_CONTRACTION,TRUE,"",-1
+Contraction / sarcomere,REACTOME_MUSCLE_CONTRACTION,REACTOME_MUSCLE_CONTRACTION,REACTOME_MUSCLE_CONTRACTION,TRUE,"",-1
+Contraction / sarcomere,WP_STRIATED_MUSCLE_CONTRACTION,WP_STRIATED_MUSCLE_CONTRACTION,WP_STRIATED_MUSCLE_CONTRACTION,TRUE,"",-1
+Contraction / sarcomere,HALLMARK_MYOGENESIS,HALLMARK_MYOGENESIS,HALLMARK_MYOGENESIS,TRUE,"",-1
+Ca2+ handling,regulation of cardiac muscle contraction by calcium ion signaling (GO:0010882),regulation of cardiac muscle contraction by calcium ion signaling (GO:0010882),GOBP_REGULATION_OF_CARDIAC_MUSCLE_CONTRACTION_BY_CALCIUM_ION_SIGNALING,TRUE,"",-1
+Ca2+ handling,calcium ion transport into cytosol (GO:0060402),calcium ion transport into cytosol (GO:0060402),GOBP_CALCIUM_ION_TRANSPORT_INTO_CYTOSOL,TRUE,"",-1
+Ca2+ handling,Calcium signaling pathway,Calcium signaling pathway,KEGG_CALCIUM_SIGNALING_PATHWAY,TRUE,"",-1
+Ca2+ handling,REACTOME_ION_HOMEOSTASIS,REACTOME_ION_HOMEOSTASIS,REACTOME_ION_HOMEOSTASIS,TRUE,"",-1
+Ca2+ handling,WP_CALCIUM_REGULATION_IN_CARDIAC_CELLS,WP_CALCIUM_REGULATION_IN_CARDIAC_CELLS,WP_CALCIUM_REGULATION_IN_CARDIAC_CELLS,TRUE,"",-1
+Electrical remodelling,cardiac conduction (GO:0061337),cardiac conduction (GO:0061337),GOBP_CARDIAC_CONDUCTION,TRUE,"",-1
+Electrical remodelling,cardiac muscle cell action potential (GO:0086001),cardiac muscle cell action potential (GO:0086001),GOBP_CARDIAC_MUSCLE_CELL_ACTION_POTENTIAL,TRUE,"",-1
+Electrical remodelling,membrane repolarization (GO:0086009),membrane repolarization (GO:0086009),GOBP_MEMBRANE_REPOLARIZATION,TRUE,"",-1
+Electrical remodelling,potassium ion transmembrane transport (GO:0071805),potassium ion transmembrane transport (GO:0071805),GOBP_POTASSIUM_ION_TRANSMEMBRANE_TRANSPORT,TRUE,"",-1
+Electrical remodelling,regulation of heart rate (GO:0002027),regulation of heart rate (GO:0002027),GOBP_REGULATION_OF_HEART_RATE,TRUE,"",-1
+Electrical remodelling,REACTOME_CARDIAC_CONDUCTION,REACTOME_CARDIAC_CONDUCTION,REACTOME_CARDIAC_CONDUCTION,TRUE,"",-1
+Electrical remodelling,REACTOME_POTASSIUM_CHANNELS,REACTOME_POTASSIUM_CHANNELS,REACTOME_POTASSIUM_CHANNELS,TRUE,"",-1
+Electrical remodelling,REACTOME_VOLTAGE_GATED_POTASSIUM_CHANNELS,REACTOME_VOLTAGE_GATED_POTASSIUM_CHANNELS,REACTOME_VOLTAGE_GATED_POTASSIUM_CHANNELS,TRUE,"",-1
+Electrical remodelling,REACTOME_PHASE_0_RAPID_DEPOLARISATION,REACTOME_PHASE_0_RAPID_DEPOLARISATION,REACTOME_PHASE_0_RAPID_DEPOLARISATION,TRUE,"",-1
+Electrical remodelling,REACTOME_PHASE_3_RAPID_REPOLARISATION,REACTOME_PHASE_3_RAPID_REPOLARISATION,REACTOME_PHASE_3_RAPID_REPOLARISATION,TRUE,"",-1
+Energy metabolism,fatty acid beta-oxidation (GO:0006635),fatty acid beta-oxidation (GO:0006635),GOBP_FATTY_ACID_BETA_OXIDATION,TRUE,"",-1
+Energy metabolism,fatty acid oxidation (GO:0019395) †,fatty acid oxidation (GO:0019395),GOBP_FATTY_ACID_CATABOLIC_PROCESS,TRUE,sub: GO:0019395 not in MSigDB 2026.1,-1
+Energy metabolism,tricarboxylic acid cycle (GO:0006099),tricarboxylic acid cycle (GO:0006099),GOBP_TRICARBOXYLIC_ACID_CYCLE,TRUE,"",-1
+Energy metabolism,oxidative phosphorylation (GO:0006119),oxidative phosphorylation (GO:0006119),GOBP_OXIDATIVE_PHOSPHORYLATION,TRUE,"",-1
+Energy metabolism,branched-chain amino acid catabolic process (GO:0009083) †,branched-chain amino acid catabolic process (GO:0009083),GOBP_BRANCHED_CHAIN_AMINO_ACID_METABOLIC_PROCESS,TRUE,sub: GO:0009083 not in MSigDB 2026.1,-1
+Energy metabolism,Fatty acid degradation,Fatty acid degradation,KEGG_FATTY_ACID_METABOLISM,TRUE,KEGG_LEGACY name,-1
+Energy metabolism,PPAR signaling pathway,PPAR signaling pathway,KEGG_PPAR_SIGNALING_PATHWAY,TRUE,"",-1
+Energy metabolism,Oxidative phosphorylation,Oxidative phosphorylation,KEGG_OXIDATIVE_PHOSPHORYLATION,TRUE,"",-1
+Energy metabolism,Citrate cycle (TCA cycle),Citrate cycle (TCA cycle),KEGG_CITRATE_CYCLE_TCA_CYCLE,TRUE,"",-1
+Energy metabolism,"Valine, leucine and isoleucine degradation","Valine, leucine and isoleucine degradation",KEGG_VALINE_LEUCINE_AND_ISOLEUCINE_DEGRADATION,TRUE,"",-1
+Energy metabolism,Glycolysis / Gluconeogenesis,Glycolysis / Gluconeogenesis,KEGG_GLYCOLYSIS_GLUCONEOGENESIS,TRUE,"",-1
+Energy metabolism,REACTOME_MITOCHONDRIAL_FATTY_ACID_BETA_OXIDATION,REACTOME_MITOCHONDRIAL_FATTY_ACID_BETA_OXIDATION,REACTOME_MITOCHONDRIAL_FATTY_ACID_BETA_OXIDATION,TRUE,"",-1
+Energy metabolism,REACTOME_REGULATION_OF_LIPID_METABOLISM_BY_PPARALPHA,REACTOME_REGULATION_OF_LIPID_METABOLISM_BY_PPARALPHA,REACTOME_REGULATION_OF_LIPID_METABOLISM_BY_PPARALPHA,TRUE,"",-1
+Energy metabolism,REACTOME_BRANCHED_CHAIN_AMINO_ACID_CATABOLISM,REACTOME_BRANCHED_CHAIN_AMINO_ACID_CATABOLISM,REACTOME_BRANCHED_CHAIN_AMINO_ACID_CATABOLISM,TRUE,"",-1
+Energy metabolism,REACTOME_RESPIRATORY_ELECTRON_TRANSPORT,REACTOME_RESPIRATORY_ELECTRON_TRANSPORT,REACTOME_RESPIRATORY_ELECTRON_TRANSPORT,TRUE,"",-1
+Energy metabolism,REACTOME_CITRIC_ACID_CYCLE_TCA_CYCLE,REACTOME_CITRIC_ACID_CYCLE_TCA_CYCLE,REACTOME_CITRIC_ACID_CYCLE_TCA_CYCLE,TRUE,"",-1
+Energy metabolism,WP_FATTY_ACID_BETAOXIDATION,WP_FATTY_ACID_BETAOXIDATION,WP_FATTY_ACID_BETAOXIDATION,TRUE,"",-1
+Energy metabolism,WP_PPAR_ALPHA_STIMULATES_GENE_EXPRESSION,WP_PPAR_ALPHA_STIMULATES_GENE_EXPRESSION,,FALSE,not in WikiPathways 2026.1 (mouse),-1
