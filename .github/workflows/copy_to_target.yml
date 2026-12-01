@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
 
     env:
-      TARGET_REPO: sxj0808/single_cell_nucleus_analysis
+      TARGET_REPO: sxj0808/single-cell-nucleus-analysis
       TARGET_BRANCH: yuqiliu07-upload-${{ github.run_id }}-${{ github.run_attempt }}
 
     steps:
